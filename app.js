@@ -109,7 +109,7 @@ function filter() {
     if (!a.hidden) matches++;
   }
   hub.hidden = only || !["All", "PDF"].includes(group) || !matches;
-  if (!hub.hidden && (group === "PDF" || search.value.trim())) count += matches;
+  if (!hub.hidden) count += matches;
   $("#count").textContent = count + " " + t(count === 1 ? "tool" : "tools");
   $("#empty").hidden = count > 0;
   all("[data-filter]").forEach((el) =>

@@ -1,5 +1,5 @@
 import { fileSize, pdfTaskCap } from "./sizes.js";
-const asset = path => new URL(path, import.meta.url).href;
+const asset = (path) => new URL(path, import.meta.url).href;
 const $ = (s) => document.querySelector(s),
   form = $("form"),
   i = +form.dataset.i,
@@ -37,6 +37,7 @@ function reset() {
   if (link) URL.revokeObjectURL(link);
   link = null;
   dl.hidden = true;
+  dl.file = null;
   dl.removeAttribute("href");
   out.textContent = "";
   stop.hidden = true;
@@ -72,10 +73,7 @@ form.onchange = () => {
   reset();
   if ($("#number")) $("#number").hidden = $("#range").value === "all";
   files = [...pick.files];
-  if (
-    files.length > 10 ||
-    files.reduce((s, x) => s + x.size, 0) > pdfTaskCap
-  ) {
+  if (files.length > 10 || files.reduce((s, x) => s + x.size, 0) > pdfTaskCap) {
     files = [];
     pick.value = "";
     out.textContent = w[7];
@@ -154,7 +152,7 @@ async function convert(j, doc, ids) {
       workerPath: asset("ocr-worker.js"),
       workerBlobURL: false,
       corePath: asset("ocr-core.js"),
-      langPath: asset(".").slice(0,-1),
+      langPath: asset(".").slice(0, -1),
       cacheMethod: "none",
       errorHandler: () => {},
     });
@@ -319,8 +317,13 @@ form.onsubmit = async (e) => {
     const result = await run(j);
     check(j);
     const ext = i < 3 ? "pdf" : "docx";
+    dl.file = result;
     dl.href = link = URL.createObjectURL(result);
-    dl.download = "kitlumo-" + location.pathname.split("/").filter(Boolean).at(-1) + "." + ext;
+    dl.download =
+      "kitlumo-" +
+      location.pathname.split("/").filter(Boolean).at(-1) +
+      "." +
+      ext;
     dl.textContent = w[4] + " · " + ext.toUpperCase();
     dl.hidden = false;
     out.textContent = fileSize(result.size);
@@ -336,4 +339,25 @@ form.onsubmit = async (e) => {
       stop.hidden = true;
     }
   }
+};
+
+const zone = $(".zone");
+zone.ondragover = (e) => {
+  e.preventDefault();
+  zone.classList.add("over");
+};
+zone.ondragleave = () => zone.classList.remove("over");
+zone.ondrop = (e) => {
+  e.preventDefault();
+  zone.ondragleave();
+  if (i !== 2 && e.dataTransfer.files.length > 1) {
+    reset();
+    files = [];
+    pick.value = "";
+    show();
+    out.textContent = w[7];
+    return;
+  }
+  pick.files = e.dataTransfer.files;
+  pick.dispatchEvent(new Event("change", { bubbles: true }));
 };

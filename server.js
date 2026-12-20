@@ -16,6 +16,10 @@ export const server = createServer((req, res) => {
   if (path.endsWith("/")) path += "index.html";
   const mime = {
     ".html": "text/html; charset=UTF-8",
+    ".json": "application/json",
+    ".bin": "application/octet-stream",
+    ".webmanifest": "application/manifest+json",
+    ".png": "image/png",
     ".svg": "image/svg+xml",
     ".wasm": "application/wasm",
     ".gz": "application/octet-stream",

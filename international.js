@@ -15,7 +15,14 @@ function localize(source, dict, prefix, lang, path, origin) {
   const doc = parse(source);
   function tr(x) {
     const k = x.trim().replace(/\s+/g, " ");
-    if (!k || preserve.has(k)) return x;
+    if (
+      /^ ·|^·|^(English|Español|Français|Português|Deutsch|JPG · PNG · WebP|DOCX)$/.test(
+        k,
+      ) ||
+      !k ||
+      preserve.has(k)
+    )
+      return x;
     if (k.endsWith(" | Kitlumo"))
       return (
         (dict[k.slice(0, -10)] ||
@@ -81,10 +88,16 @@ export function expand({ pages, origin, write, icon }) {
     const prefix = root(l),
       lang = l.lang;
     const dict = j ? JSON.parse(read("translations/" + lang + ".json")) : {};
+    const extra = j
+      ? JSON.parse(read("translations/" + lang + "-studio.json"))
+      : {};
+    Object.assign(dict, extra);
     const messages = j
       ? JSON.parse(read("translations/" + lang + "-ui.json"))
       : {};
+    Object.assign(messages, extra);
     for (const [k, ...values] of overrides) if (j) dict[k] = values[j - 1];
+    if (j) dict["74 tools"] = "74 " + dict.tools;
     for (const [i, t] of languages[0].tasks.entries())
       dict[t[0]] = l.tasks[i][0];
     for (const k of [
@@ -124,7 +137,9 @@ export function expand({ pages, origin, write, icon }) {
         .join("");
       const choose =
         '<details class="language"><summary aria-label="' +
-        lang.toUpperCase() + " · " + (dict.Language || "Language") +
+        lang.toUpperCase() +
+        " · " +
+        (dict.Language || "Language") +
         '">' +
         icon("Globe", 17) +
         lang.toUpperCase() +
@@ -152,9 +167,15 @@ export function expand({ pages, origin, write, icon }) {
       const need =
         path === "/"
           ? ["Saved tools", "Explore tools", "tool", "tools"]
-          : src.includes("data-tool=")
-            ? Object.keys(messages)
-            : [];
+          : src.includes("data-op=")
+            ? read("interface.txt").trim().split("\n")
+            : src.includes("data-tool=")
+              ? Object.keys(messages).filter(
+                  (k) =>
+                    !(k in extra) ||
+                    ["Download", "Copied", "Cancel"].includes(k),
+                )
+              : [];
       const data = Object.fromEntries(
         need.filter((k) => messages[k]).map((k) => [k, messages[k]]),
       );

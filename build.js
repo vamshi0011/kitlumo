@@ -1,3 +1,6 @@
+import {offline,extraLabels} from './offline.js'
+import {studio,renderStudio} from './studio-pages.js'
+import {install} from './install.js'
 import {expand} from "./international.js"
 import { publish, hub } from "./search-pages.js";
 import {
@@ -37,6 +40,7 @@ const write = (name, body) => writeFileSync("dist/" + name, body);
 const bundle = await build({
   metafile: true,
   entryPoints: [
+    "studio.js","features.js","extras.css",
     "intent.js",
     "intent.css",
     "app.js",
@@ -77,7 +81,7 @@ const icon = (name, size = 19) =>
           .join(" ")}/>`,
     )
     .join("")}</svg>`;
-write("mark.svg", logo);
+write("mark.svg", logo);install(write,logo);
 write("stack.svg", art(icon));
 const brand = `<a class="brand" href="/"><img width="34" height="34" src="/mark.svg" alt="">Kitlumo</a>`;
 const save = (t) =>
@@ -87,13 +91,13 @@ const badge = (t) =>
 const card = (t) =>
   `<article data-id="${t.id}" data-group="${t.group}"><a href="/${t.id}/">${badge(t)}<h3>${t.title}</h3><p>${t.desc}</p></a>${save(t)}</article>`;
 const home = `<section class="hero"><div><h1>Small tools.<br><span>Big time savers.</span></h1><p>Edit PDFs, shrink photos and format text.<br>Your tools run on your device. Your files stay yours.</p><label class="search">${icon("Search", 22)}<input type="search" placeholder="Find a tool or task…" aria-label="Search tools" id="search"><kbd>/</kbd></label><div class="quick">Quick access<a href="/merge-pdf/">Merge PDF</a><a href="/compress-image/">Compress image</a><a href="/qr-code/">QR code</a></div></div><img src="/stack.svg" alt="" width="520" height="350"></section>
-<section id="tools"><div class="row"><h2 id="heading">Explore tools</h2><span id="count" aria-live="polite">22 tools</span><select id="order" aria-label="Sort tools"><option>Featured</option><option>A–Z</option></select></div>
-<div class="filters">${Object.entries(groups)
+<section id="tools"><div class="row"><h2 id="heading">Explore tools</h2><span id="count" aria-live="polite">74 tools</span><select id="order" aria-label="Sort tools"><option>Featured</option><option>A–Z</option></select></div>
+<div class="filters">${Object.entries({All:groups.All,PDF:groups.PDF,Exams:"GraduationCap",...groups})
   .map(
     ([g, i]) =>
       `<button data-filter="${g}" aria-pressed="${g === "All"}">${icon(i, 16)}${g === "All" ? "All tools" : g}</button>`,
   )
-  .join("")}</div><div class="grid">${catalog.map(card).join("")}</div>
+  .join("")}</div><div class="grid">${[...catalog.slice(0,4),...studio.slice(0,6),...catalog.slice(4),...studio.slice(6)].map(card).join("")}</div>
 <div id="empty" hidden><h3>No matching tools</h3><p>Clear filters or use the bookmark on a tool to save it here.</p><a href="/">Show all tools</a></div></section>`;
 const pages = [];
 function page(slug, title, desc, content, tool) {
@@ -104,7 +108,7 @@ function page(slug, title, desc, content, tool) {
       ? `<link rel="canonical" href="${origin + path}"><meta property="og:url" content="${origin + path}">`
       : "";
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Kitlumo</title><meta name="description" content="${desc}"><meta property="og:title" content="${title} | Kitlumo"><meta property="og:description" content="${desc}">${meta}${slug === "" && token ? '<meta name="google-site-verification" content="' + token + '">' : ""}${preview || slug === "404" ? '<meta name="robots" content="noindex">' : ""}<link rel="icon" href="/mark.svg"><link rel="preload" href="/manrope.woff2" as="font" crossorigin><link rel="stylesheet" href="/style.css">${tool ? preload + '<link rel="stylesheet" href="/workspace.css"><script type="module" src="/tool.js"></script>' : ""}<script src="/app.js" type="module"></script>
-<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": tool ? "WebApplication" : slug === "contact" ? "ContactPage" : slug === "about" ? "AboutPage" : guides.some((g) => g[0] === slug) ? "Article" : "WebPage", ...(origin && slug !== "404" ? { url: origin + path } : {}), inLanguage: "en", name: title, description: desc, ...(tool ? { applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: 0, priceCurrency: "USD" } } : {}) })}</script></head>
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": tool || studio.some(s=>s.id===slug) ? "WebApplication" : slug === "contact" ? "ContactPage" : slug === "about" ? "AboutPage" : guides.some((g) => g[0] === slug) ? "Article" : "WebPage", ...(origin && slug !== "404" ? { url: origin + path } : {}), inLanguage: "en", name: title, description: desc, ...(tool ? { applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: 0, priceCurrency: "USD" } } : {}) })}</script></head>
 <body data-page="${slug}"><a class="skip" href="#main">Skip to content</a><header><nav class="wrap">${brand}<a href="/#tools" id="all">All tools</a><a href="/#saved" id="savedLink">${icon("Bookmark", 17)}Saved</a><a href="/guides/" class="navguide">Guides</a><a href="/about/" class="about">About</a><button id="theme" aria-label="Toggle dark theme">${icon("Moon")}${icon("Sun")}</button></nav></header>
 <main class="wrap" id="main"><noscript>Enable JavaScript to run tools on this device.</noscript>${content}</main>
 <footer><div class="wrap">${brand}<a href="/guides/">Guides</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></div></footer></body></html>`;
@@ -183,8 +187,15 @@ for (const [slug, title, desc, detail] of policies)
       detail +
       "</section>",
   );
+renderStudio({page,save,badge,back,icon});
 publish({ origin, preview, write, pages, brand, icon });
 expand({origin,write,pages,icon})
+for(const path of [...pages,"/404.html"]){
+ const file=path==="/404.html"?"404.html":path.slice(1)+"index.html"
+ const html=readFileSync("dist/"+file,"utf8")
+ write(file,html.replace("</head>",extraLabels(html.match(/<html lang="(.*?)"/)[1])+'<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/extras.css"><script type="module" src="/features.js"></script></head>'))
+}
+write("sw.js",readFileSync("sw.js","utf8").replace("BUILD_ID",process.env.GITHUB_SHA||Date.now().toString()))
 write(
   "robots.txt",
   "User-agent: *\nAllow: /\n" +
@@ -216,7 +227,7 @@ console.log(
 );
 
 const notices = [
-  "pdfjs-dist",
+  "fflate","@tensorflow/tfjs","@upscalerjs/default-model","pdfjs-dist",
   "docx",
   "tesseract.js",
   "tesseract.js-core",
@@ -245,6 +256,7 @@ const notices = [
 notices.push(
   "Tesseract language data from tessdata_best and tessdata_fast via @tesseract.js-data. See https://github.com/tesseract-ocr/tessdata_best and https://github.com/tesseract-ocr/tessdata_fast (Apache 2.0).",
 );
+notices.push("TensorFlow.js · Apache License 2.0\n"+readFileSync("apache-license.txt","utf8"));
 write("licenses.txt", notices.join("\n\n"));
 for (const path of pages) {
   const source = readFileSync("dist" + path + "index.html", "utf8");
@@ -252,4 +264,4 @@ for (const path of pages) {
     if (!pages.includes(link)) throw Error("Broken link " + link);
 }
 import { auditContent } from "./content-test.js";
-auditContent(pages, origin);
+auditContent(pages, origin);offline(write,pages);

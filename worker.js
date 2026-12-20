@@ -1,6 +1,6 @@
 import { fileSize } from "./sizes.js";
 import { limits, inspect, dimensions } from "./safety.js";
-const stage = (stage) => postMessage({ stage });
+const stage = (stage, percent) => postMessage({ stage, percent });
 import { check, pages, validate, run } from "./engine.js";
 self.onmessage = async ({ data: { tool, args, files, compact, target } }) => {
   try {
@@ -12,13 +12,16 @@ self.onmessage = async ({ data: { tool, args, files, compact, target } }) => {
         "Select " + (id === "merge-pdf" ? "at least two PDFs." : "a file."),
       );
       const l = limits(compact ? { maxTouchPoints: 2 } : navigator);
-      stage("Checking file headers…");
+      stage("Checking file headers…", 5);
       await inspect(files, group, l);
       if (group === "PDF") {
         const { PDFDocument } = await import("pdf-lib");
         const result = await PDFDocument.create();
         for (const [i, f] of files.entries()) {
-          stage("Reading PDF " + (i + 1) + " of " + files.length + "…");
+          stage(
+            "Reading PDF " + (i + 1) + " of " + files.length + "…",
+            Math.round(10 + (80 * i) / files.length),
+          );
           let src;
           try {
             src = await PDFDocument.load(await f.arrayBuffer(), {
@@ -43,7 +46,7 @@ self.onmessage = async ({ data: { tool, args, files, compact, target } }) => {
           stage("Copying " + indices.length + " pages…");
           for (let p of await result.copyPages(src, indices)) result.addPage(p);
         }
-        stage("Saving the new PDF…");
+        stage("Saving the new PDF…", 95);
         postMessage({
           blob: new Blob([await result.save()], { type: "application/pdf" }),
           text: result.getPageCount() + " pages",
@@ -59,7 +62,7 @@ self.onmessage = async ({ data: { tool, args, files, compact, target } }) => {
         throw Error("Select a readable PNG, JPEG or WebP image.");
       }
       dimensions(img.width, img.height, l);
-      stage("Drawing output…");
+      stage("Drawing output…", 35);
       const compress = id === "compress-image",
         w = compress ? img.width : Math.min(+vals[1], img.width),
         h = Math.max(1, Math.round((img.height * w) / img.width));

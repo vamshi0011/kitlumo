@@ -53,6 +53,7 @@ function setup(tool) {
     }
     result.hidden = img.hidden = dl.hidden = copy.hidden = true;
     img.removeAttribute("src");
+    dl.file = null;
     dl.removeAttribute("href");
     pre.textContent = "";
     copy.textContent = t("Copy result");
@@ -72,15 +73,12 @@ function setup(tool) {
     }
     if (blob) {
       url = URL.createObjectURL(blob);
+      dl.file = blob;
       dl.href = url;
       dl.download = "kitlumo-" + tool.id + "." + ext;
       dl.hidden = false;
       dl.textContent =
-        t("Download") +
-        " " +
-        ext.toUpperCase() +
-        " · " +
-        fileSize(blob.size);
+        t("Download") + " " + ext.toUpperCase() + " · " + fileSize(blob.size);
       if (ext !== "pdf") {
         img.src = url;
         img.hidden = false;
@@ -93,16 +91,26 @@ function setup(tool) {
       return;
     }
     clear();
+    progress.removeAttribute("value");
     progress.hidden = cancel.hidden = false;
     submit.disabled = true;
     result.hidden = false;
     form.setAttribute("aria-busy", "true");
     pre.textContent = t("Processing…");
     try {
-      worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+      worker = new Worker(new URL("./worker.js", import.meta.url), {
+        type: "module",
+      });
       worker.onmessage = (e) => {
-        if (e.data.stage) pre.textContent = status(e.data.stage);
-        else show(e.data);
+        if (e.data.stage) {
+          const pct = e.data.percent;
+          if (pct != null) {
+            progress.max = 100;
+            progress.value = pct;
+          }
+          pre.textContent =
+            status(e.data.stage) + (pct != null ? " · " + pct + "%" : "");
+        } else show(e.data);
       };
       worker.onerror = () =>
         show({
@@ -171,7 +179,41 @@ function setup(tool) {
     n.textContent = bad ? failure(msg) : status(msg);
     n.className = bad ? "error" : "";
   }
+  let previewSeq = 0;
   function list() {
+    const seq = ++previewSeq;
+    document.querySelector(".oldPreview")?.remove();
+    if (files.length) {
+      const file = files[0];
+      import("./process.js")
+        .then(async ({ openPdf, render, bitmap, preview }) => {
+          const c = document.createElement("canvas");
+          c.className = "oldPreview";
+          c.setAttribute("aria-label", tool.title);
+          if (seq !== previewSeq) return;
+          if (pics) {
+            const b = await bitmap(file);
+            if (seq === previewSeq) {
+              zone.after(c);
+              preview(c, b);
+            }
+            b.close();
+          } else {
+            const d = await openPdf(file);
+            try {
+              if (seq !== previewSeq) return;
+              const { c: img } = await render(d, 1, 420);
+              if (seq === previewSeq) {
+                zone.after(c);
+                preview(c, img);
+              }
+            } finally {
+              await d.destroy();
+            }
+          }
+        })
+        .catch(() => {});
+    }
     const root = $("#files");
     root.replaceChildren();
     zone.classList.toggle("ready", !!files.length);
@@ -237,9 +279,7 @@ function setup(tool) {
           size
             ? size.join(" × ") + " px"
             : multi
-              ? files.length +
-                " PDFs · " +
-                fileSize(bytes)
+              ? files.length + " PDFs · " + fileSize(bytes)
               : "",
           multi && files.length < 2 ? "Add another PDF to merge." : warning,
         ]

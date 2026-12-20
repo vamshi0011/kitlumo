@@ -1,0 +1,78 @@
+Exams
+Recently used
+Install app
+Share
+Share file
+Save for offline use
+Available offline
+Offline storage unavailable
+Open this page online once to load the required files.
+On iPhone, open Share and choose Add to Home Screen. On Android, use Install app in the browser menu.
+Choose files
+Drop files here
+Original
+Result
+Before
+After
+Download
+Create file
+Start again
+Preview
+Maximum size in KB
+Width in pixels
+Height in pixels
+Horizontal position
+Vertical position
+Angle
+Page order
+First number
+Watermark text
+Tolerance
+Blur radius
+Direction
+Horizontal
+Vertical
+Text language
+Copy text
+Copied
+Select a supported file within the size limit.
+Processing failed. Try a smaller, unlocked file or a different format.
+This size cannot be reached. Try a different image or a larger limit.
+Below the minimum size. Use a more detailed original or larger dimensions if permitted.
+Check the size and dimensions against the current notice before uploading.
+Official instructions
+How to use this tool
+Related tools
+Clear history
+Files stay on this device.
+Keep this tab open while processing.
+No readable text was found.
+Page limit exceeded.
+One file at a time
+Up to ten files
+Input limit
+Page
+Remove
+Move up
+Move down
+Choose a file to see a preview.
+Reading
+Processing
+Cancel
+Select another file
+Use a DOCX file with plain paragraphs. Older DOC files are unsupported.
+Image dimensions exceed the limit.
+The result is too large for this device.
+Choose a valid page order.
+Share unavailable. Download the file and attach it in WhatsApp.
+File size
+Aspect ratio
+File type
+Dimensions
+Automated suggestions do not guarantee acceptance.
+More options
+Minimum
+Maximum
+Only numbers and commas are allowed.
+Print
+Popular tasks

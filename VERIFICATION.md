@@ -1,5 +1,13 @@
 # Release verification
 
+## Version 7
+
+The build produces 504 pages across six languages, plus a shared 404. A configured HTTPS origin is used for sitemap and reciprocal alternate URL tests. Chromium tests submitted the 44 new English forms using synthetic images, PDF and DOCX fixtures. Tests inspected file downloads, ZIP counts, selected PDF page orders, rotation, JPEG size ceilings, OCR digits and the 2× image dimensions. The mobile language suite visited the 380 translated core URLs, including the new pages, and submitted the 22 original tools per translated language. Offline tests saved English assets, disconnected Chromium, ran the percentage calculator and cleared history. A separate /kitlumo/ build checked representative paths, including AI, OCR and exam presets.
+
+No physical phone installation, WhatsApp transfer, public indexing, external exam acceptance or perfect conversion fidelity is claimed. The following historical notes describe earlier versions.
+
+## Earlier releases
+
 Local Linux x64, Node 24, Chromium 158. This report covers the packaged source before publication.
 
 - Production compilation succeeded. The configured build supports a 240-entry sitemap. The standalone bundle omits host-specific URLs.
