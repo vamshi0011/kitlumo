@@ -111,6 +111,7 @@ form.oninput = (e) => {
   if (e.target !== pick && !job?.running) reset();
 };
 pick.onchange = async () => {
+  if (!handle) return;
   reset();
   sourceJob?.abort();
   cleanup?.();
@@ -196,7 +197,10 @@ form.onsubmit = async (e) => {
     }
   }
 };
-run.disabled = true;
+pick.disabled = run.disabled = true;
 init()
-  .then(() => (run.disabled = false))
+  .then(() => {
+    pick.disabled = run.disabled = false;
+    if (pick.files.length) return pick.onchange();
+  })
   .catch(error);

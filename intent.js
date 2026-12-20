@@ -1,3 +1,4 @@
+import { readRows, blocks, wordPages } from "./word-layout.js";
 import { limits } from "./safety.js";
 const lowMemory = limits().mb === 20;
 import { fileSize, pdfTaskCap } from "./sizes.js";
@@ -203,10 +204,11 @@ async function compress(j, doc, cap) {
   fail(9);
 }
 async function convert(j, doc, ids) {
-  const { Document, Paragraph, ImageRun, Packer, TextRun, Tab } =
-    await import("docx");
-  const children = [];
-  if (i === 6) {
+  const { Document, Paragraph, ImageRun, Packer } = await import("docx");
+  const children = [],
+    pages = [];
+  j.skipped = [];
+  async function startOCR() {
     const { createWorker } = (await import("tesseract.js")).default;
     check(j);
     const numeric = $("#digits").checked;
@@ -231,8 +233,14 @@ async function convert(j, doc, ids) {
     out.textContent = w[20] + " " + n + " / " + doc.numPages;
     meter.value = (90 * ids.indexOf(n)) / ids.length;
     const p = await doc.getPage(n);
-    let lines = [];
-    if (i === 4 || i === 6) {
+    let lines = [],
+      parts;
+    const items = i === 4 ? [] : (await p.getTextContent()).items;
+    if (
+      i === 4 ||
+      (i === 6 && ($("#digits").checked || !items.some((x) => x.str?.trim())))
+    ) {
+      if (i === 6 && !j.ocr) await startOCR();
       const { c } = await draw(
         p,
         i === 4 ? (lowMemory ? 1250 : 1600) : lowMemory ? 1550 : 2000,
@@ -261,7 +269,7 @@ async function convert(j, doc, ids) {
       } else lines = (await j.ocr.recognize(c)).data.text.split("\n");
       c.width = 1;
     } else {
-      const { items } = await p.getTextContent();
+      if (i === 3) parts = blocks(readRows(items));
       let row = "",
         last,
         base;
@@ -296,30 +304,21 @@ async function convert(j, doc, ids) {
       if (row) lines.push(row);
     }
     if (i !== 4) {
-      if (!lines.join("").trim()) fail(8);
-      let first = true;
-      for (const line of lines) {
-        if (!line.trim()) continue;
-        const runs = line
-          .split("\t")
-          .flatMap((part, k) => [
-            ...(k ? [new TextRun({ children: [new Tab()] })] : []),
-            new TextRun({
-              text: part,
-              rightToLeft: /[\u0590-\u08ff]/u.test(part),
-            }),
-          ]);
-        children.push(
-          new Paragraph({
-            bidirectional: /^[\s\d]*[\u0590-\u08ff]/u.test(line),
-            pageBreakBefore: first && children.length > 0,
-            children: runs,
-          }),
-        );
-        first = false;
+      if (!lines.join("").trim()) {
+        j.skipped.push(n);
+        const ops = await p.getOperatorList();
+        if (ops.fnArray.length && i !== 6) {
+          j.unreadable = n;
+          fail(8);
+        }
       }
+      pages.push(parts || lines.map((line) => ({ line })));
     }
     p.cleanup();
+  }
+  if (i !== 4) {
+    if (j.skipped.length === ids.length) fail(8);
+    children.push(...(await wordPages(pages)));
   }
   return Packer.toBlob(
     new Document({
@@ -411,11 +410,19 @@ form.onsubmit = async (e) => {
       ext;
     dl.textContent = w[4] + " · " + ext.toUpperCase();
     dl.hidden = false;
-    out.textContent = fileSize(result.size);
+    out.textContent =
+      fileSize(result.size) +
+      (j.skipped?.length
+        ? " · " +
+          say("No readable text on this page.") +
+          " " +
+          j.skipped.join(", ")
+        : "");
   } catch (err) {
     if (!j.cancelled)
-      out.textContent =
-        err.reason === 23
+      out.textContent = j.unreadable
+        ? say("No readable text on this page.") + " " + j.unreadable + " · OCR"
+        : err.reason === 23
           ? say("Too many pages. Use a shorter range.") + " · " + pageCap
           : w[err.reason || 7];
   } finally {

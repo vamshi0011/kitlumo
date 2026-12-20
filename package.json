@@ -2,12 +2,12 @@
   "name": "kitlumo",
   "private": true,
   "type": "module",
-  "version": "15.0.0",
+  "version": "16.0.0",
   "scripts": {
     "build": "node build.js",
     "test": "node tests.js",
     "preview": "node server.js",
-    "verify": "npm run build && npm test && node browser.js && node extra.js && node search-test.js && node languages-test.js && node studio-test.js && node v8-test.js && node v9-test.js && node v10-test.js && node offline-test.js && node lab-test.js"
+    "verify": "npm run build && npm test && node browser.js && node extra.js && node search-test.js && node languages-test.js && node studio-test.js && node v8-test.js && node v9-test.js && node v10-test.js && node offline-test.js && node lab-test.js && node document-test.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

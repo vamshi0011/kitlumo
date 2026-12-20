@@ -1,3 +1,4 @@
+import { readRows, blocks, wordPages } from "./word-layout.js";
 import {
   small,
   el,
@@ -38,25 +39,6 @@ const others = {
   tur: "Türkçe",
   vie: "Tiếng Việt",
 };
-function rows(items) {
-  const lines = [];
-  for (const t of items
-    .filter((t) => t.str?.trim())
-    .sort((a, b) => b.transform[5] - a.transform[5])) {
-    const y = t.transform[5];
-    let last = lines.at(-1);
-    if (!last || Math.abs(last.y - y) > Math.max(2, t.height * 0.4)) {
-      last = { y, cells: [] };
-      lines.push(last);
-    }
-    last.cells.push(t);
-  }
-  return lines.map((l) =>
-    l.cells
-      .sort((a, b) => a.transform[4] - b.transform[4])
-      .map((c) => c.str.trim()),
-  );
-}
 const asset = (name) => new URL(name, import.meta.url).href;
 export function office({ fields, id }) {
   const search = id === "searchable-pdf",
@@ -125,7 +107,8 @@ export function office({ fields, id }) {
               .addSlide()
               .addImage({ data, x: (13.333 - w) / 2, y: (7.5 - h) / 2, w, h });
           } else {
-            const lines = rows((await p.getTextContent()).items);
+            const cells = readRows((await p.getTextContent()).items),
+              lines = cells.map((row) => row.map((c) => c.text));
             let text = lines.map((row) => row.join("\t")).join("\n");
             if (book) {
               const sheet = book.addWorksheet("Page " + i);
@@ -218,7 +201,12 @@ export function office({ fields, id }) {
                 "#" + i + " · " + tr("Page text") + " · " + text.length,
               );
             chars += text.length;
-            if (mode === "docx") content.push(text);
+            if (mode === "docx")
+              content.push(
+                cells.length
+                  ? blocks(cells)
+                  : text.split("\n").map((line) => ({ line })),
+              );
           }
           p.cleanup();
           progress((85 * i) / doc.numPages);
@@ -237,21 +225,10 @@ export function office({ fields, id }) {
         else if (!chars) fail("No readable text on this page.");
         else if (book) blob = new Blob([await book.xlsx.writeBuffer()]);
         else {
-          const { Document, Paragraph, Packer } = await import("docx");
+          const { Document, Packer } = await import("docx");
           blob = await Packer.toBlob(
             new Document({
-              sections: [
-                {
-                  children: content.flatMap((v, i) =>
-                    v
-                      .split("\n")
-                      .map(
-                        (text, j) =>
-                          new Paragraph({ text, pageBreakBefore: i > 0 && !j }),
-                      ),
-                  ),
-                },
-              ],
+              sections: [{ children: await wordPages(content) }],
             }),
           );
         }

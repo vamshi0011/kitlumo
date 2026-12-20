@@ -1,4 +1,4 @@
-# Kitlumo 15.0
+# Kitlumo 16.0
 
 80 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of twenty languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
 
@@ -161,3 +161,11 @@ Office export detects rows from text coordinates, generates slides as pictures a
 
 Batch settings contain option values only. Completion notifications require an explicit action and browser permission. Processing needs an open tab. Firefox uses ZIP for AVIF delivery. The empty ad placeholder is disabled. No subscriptions or billing are active.
 Keep the full output folder together at the host root. The PDF reader, OCR engine, fonts and twenty language models load from this host only when needed. Preserve the headers for same-origin assets and WebAssembly. Model files with the .traineddata.gz extension must be served as files. Test the published OCR endpoint after hosting. This release has no ad scripts. Avoid third-party scripts in sensitive conversion workspaces.
+
+## Version 16
+
+Open Edit PDF and expand Replace after choosing an unrotated PDF. Only simple unshared text streams with supported standard fonts appear. The beta accepts printable ASCII within the original width. Use Run to inspect the saved PDF preview. This is not secure redaction. Other copies of a string, metadata and hidden information may remain.
+
+The marksheet and Office DOCX exports detect editable tables when adjacent rows have matching column positions. Review merged cells and irregular layouts. Blank pages are preserved between text pages. Check page-specific warnings on scans. The scanned Word route uses existing text when available unless digits-only OCR is selected.
+
+Run node document-test.js after the build to check replacement, field values, table cells, page breaks and document request destinations in Chromium.

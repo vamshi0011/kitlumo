@@ -1,3 +1,4 @@
+import { lineEditor } from "./text-lines.js";
 import {
   small,
   el,
@@ -77,6 +78,8 @@ export function paper(api) {
   }
   mode.onchange = update;
   update();
+  const lines = lineEditor(fields);
+  lines.load(null);
   const actions = row(fields),
     pane = el(fields, "div", "", "pane15"),
     c = el(pane, "canvas", "", "draw15"),
@@ -141,6 +144,7 @@ export function paper(api) {
     const k = ++ticket;
     active = null;
     base = null;
+    lines.show(+page.value);
     const view = await render(doc, +page.value, small ? 1152 : 1700);
     if (k !== ticket) return;
     base = view;
@@ -229,6 +233,7 @@ export function paper(api) {
   };
   return {
     cleanup() {
+      lines.load(null);
       ticket++;
       doc?.destroy();
       doc = base = active = null;
@@ -264,6 +269,7 @@ export function paper(api) {
         return;
       }
       doc = d;
+      lines.load(src);
       page.max = doc.numPages;
       for (const field of src.getForm().getFields()) {
         if (field.isReadOnly()) continue;
@@ -294,6 +300,7 @@ export function paper(api) {
           await import("pdf-lib"),
         dst = await PDFDocument.load(await f.arrayBuffer()),
         font = await dst.embedFont(StandardFonts.Helvetica);
+      await lines.apply(dst);
       for (const { name, ctl, init } of controls) {
         const field = dst.getForm().getField(name);
         if (ctl.type === "checkbox") {
@@ -352,6 +359,14 @@ export function paper(api) {
       }
       const out = pdf(await dst.save());
       await verify(out, dst.getPageCount(), signal);
+      if (lines.changed) {
+        const check = await documentPDF(out, limit);
+        try {
+          await lines.verify(check);
+        } finally {
+          await check.destroy();
+        }
+      }
       await preview(result, [["Output", out]], dst.getPageCount(), signal);
       download(out, "annotated.pdf");
     },
