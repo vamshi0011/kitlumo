@@ -27,7 +27,10 @@ $("#theme").onclick = () => {
     localStorage.setItem("theme", JSON.stringify(d));
   } catch {}
 };
+const meter=document.createElement('progress');meter.setAttribute("aria-label",w[6])
+meter.max=100;meter.hidden=true;out.before(meter)
 function reset() {
+ meter.hidden=true
   if (job) {
     job.cancelled = true;
     job.task?.destroy()?.catch(() => {});
@@ -103,7 +106,7 @@ async function compress(j, doc, cap) {
   const images = [];
   for (let n = 1; n <= doc.numPages; n++) {
     check(j);
-    out.textContent = w[20] + " " + n + " / " + doc.numPages;
+    out.textContent = w[20] + " " + n + " / " + doc.numPages;meter.value=90*(n-1)/doc.numPages;
     const p = await doc.getPage(n);
     images.push(await draw(p, doc.numPages > 3 ? 1100 : 1450, j));
     p.cleanup();
@@ -164,7 +167,7 @@ async function convert(j, doc, ids) {
   }
   for (const n of ids) {
     check(j);
-    out.textContent = w[20] + " " + n + " / " + doc.numPages;
+    out.textContent = w[20] + " " + n + " / " + doc.numPages;meter.value=90*ids.indexOf(n)/ids.length;
     const p = await doc.getPage(n);
     let lines = [];
     if (i === 4 || i === 6) {
@@ -303,7 +306,7 @@ form.onsubmit = async (e) => {
     out.textContent = w[7];
     return;
   }
-  const j = (job = {});
+  const j = (job = {});meter.value=0;meter.hidden=false;
   btn.disabled = true;
   stop.hidden = false;
   out.textContent = w[6] + "…";
@@ -330,7 +333,7 @@ form.onsubmit = async (e) => {
   } catch (err) {
     if (!j.cancelled) out.textContent = w[err.reason || 7];
   } finally {
-    clearTimeout(timer);
+    clearTimeout(timer);if(job===j)meter.hidden=true;
     if (job === j) {
       j.task?.destroy()?.catch(() => {});
       j.ocr?.terminate();

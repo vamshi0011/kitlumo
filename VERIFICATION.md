@@ -1,5 +1,9 @@
 # Release verification
 
+## Version 9
+
+The generator checks 1,030 localized pages plus the preview 404. v9-test.js exercises the 15 new workflows in Chromium with synthetic inputs including a generated red HEIC, QR code and two PDFs. The report tests use mocked responses without production credentials. Mobile widths are simulated. Verify physical print size and native-language translations independently.
+
 ## Version 8
 
 880 localized pages plus the shared 404. Run node pages.js separately to check noindex preview links under /kitlumo/. The v8-test.js suite checks a generated JPEG, zoom history, comparison and dialog controls, camera warnings, drag order in downloaded PDFs, password-protected PDF handling and a custom 75 KB ceiling. Run node benchmark.js for three local samples per route. The largest paint and cumulative shift at sampling time are laboratory diagnostics. Real visitor performance needs production data.

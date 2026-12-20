@@ -31,7 +31,7 @@ const all = [
     )
     .map((d) => "/" + d.name + "/"),
 ];
-assert.equal(all.length, 80);
+assert.equal(all.length, 95);
 server.listen(4185, "127.0.0.1");
 const b = await chromium.launch({
   args: c.args,

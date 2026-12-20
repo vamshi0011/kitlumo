@@ -1,0 +1,69 @@
+Start with a file
+Run tool
+Next step
+Compress PDF
+Compress images
+Merge files
+Create PDF
+Clear
+Choose files
+Original
+Revision
+Changes
+Photo
+Signature
+Declaration
+Optional
+Width
+Height
+Maximum KB
+Threshold
+Source
+Destination
+Finish
+Correct characters
+Accuracy
+Words per minute
+Seconds
+Time remaining
+Formula
+Custom
+Deduction
+Multiplier
+Degrees
+Radians
+Expression
+Date and time
+Choose a different time outside a clock change.
+Check the expression, angle mode or number range.
+Choose matching files within the size limit.
+Choose an unlocked PDF with fewer pages.
+Use a clearer picture with one QR code.
+Select a smaller image or increase the size limit.
+Use a valid still HEIC file within the pixel limit.
+Check file type and size, then try again.
+Choose two PDF files.
+Enter printable English letters, digits or punctuation.
+Processing
+Download
+Download ZIP
+Try another file
+Keep a copy. Compressing a PDF turns text into images.
+Related tools
+Print at actual size
+Try this example
+Home
+Saved
+Tools
+The first light of morning fell across the little garden. A bicycle rolled past the gate and a bird landed on the wall. I opened my notebook and began to write about the quiet street.
+Type the passage here
+Start over
+Select your university scheme.
+Choose a result between zero and one hundred.
+Review every file before submitting.
+Continue with this result
+Converted files
+One page per image
+Local usage summary
+Clear usage data
+Successful downloads

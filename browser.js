@@ -59,7 +59,7 @@ try {
   await p.click("[data-filter=PDF]");
   assert.equal(
     await p.locator("article:visible").count(),
-    2 + studio.filter((t) => t.group === "PDF").length,
+    3 + studio.filter((t) => t.group === "PDF").length,
   );
   await p.click("[data-save=merge-pdf]");
   await p.click("#savedLink");

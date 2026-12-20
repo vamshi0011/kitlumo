@@ -86,7 +86,7 @@ if ("serviceWorker" in navigator && isSecureContext) {
   if ($("#search")) {
     const box = el("div", "", "utility"),
       install = el("button", t("Install app")),
-      offline = el("button", t("Save for offline use") + " · ~25 MB"),
+      offline = el("button", t("Save for offline use") + " · ~32 MB"),
       message = el("p");
     message.setAttribute("role", "status");
     install.onclick = async () => {
@@ -145,4 +145,217 @@ if ("serviceWorker" in navigator && isSecureContext) {
     box.append(install, offline, message);
     $("#main").append(box);
   }
+}
+
+const home = new URL(lang === "en" ? "./" : lang + "/", root);
+const nav = el("nav", "", "nNav");
+nav.setAttribute("aria-label", "Kitlumo");
+for (const [label, href, path] of [
+  ["Home", "", "M3 10 12 3l9 7v11h-6v-7H9v7H3Z"],
+  ["Tools", "#tools", "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
+  ["Saved", "#saved", "M5 3h14v18l-7-5-7 5Z"],
+]) {
+  const link = el("a", t(label));
+  link.href = new URL(href, home);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"),
+    shape = document.createElementNS(svg.namespaceURI, "path");
+  for (const [k, v] of Object.entries({
+    width: 20,
+    height: 20,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    "stroke-width": 1.8,
+    "stroke-linejoin": "round",
+    "aria-hidden": "true",
+  }))
+    svg.setAttribute(k, v);
+  shape.setAttribute("d", path);
+  svg.append(shape);
+  link.prepend(svg);
+  nav.append(link);
+  if ($("#search") && href)
+    link.onclick = (e) => {
+      e.preventDefault();
+      $(href === "#saved" ? "#savedLink" : "#all").click();
+    };
+}
+document.body.append(nav);
+const statsKey = "kitlumo-download-count";
+function count() {
+  try {
+    return Number(localStorage.getItem(statsKey)) || 0;
+  } catch {
+    return 0;
+  }
+}
+document.addEventListener("click", (e) => {
+  if (e.target.closest("a[download][href]"))
+    try {
+      localStorage.setItem(statsKey, count() + 1);
+    } catch {}
+});
+if ($("#search")) {
+  const box = el("div", "", "nFast"),
+    start = el("a", t("Start with a file") + " →"),
+    summary = el("details"),
+    value = el("p"),
+    clear = el("button", t("Clear usage data"));
+  start.href = new URL("smart-file-tools/", home);
+  const update = () => (value.textContent = t("Download") + " · " + count());
+  summary.ontoggle = update;
+  clear.onclick = () => {
+    try {
+      localStorage.removeItem(statsKey);
+    } catch {}
+    update();
+  };
+  summary.append(el("summary", t("Local usage summary")), value, clear);
+  box.append(start);
+  $("#tools").before(box);
+  summary.className = "nSummary";
+  $("#main").append(summary);
+}
+function timer(progress) {
+  const hint = el("span", "", "nEta");
+  progress.after(hint);
+  let started = 0;
+  new MutationObserver(() => {
+    const n = progress.value / progress.max;
+    if (progress.hidden || !n || n >= 1) {
+      started = progress.hidden ? 0 : performance.now();
+      hint.textContent = "";
+      return;
+    }
+    if (!started) started = performance.now();
+    const elapsed = (performance.now() - started) / 1000;
+    hint.textContent =
+      Math.floor(n * 100) +
+      "%" +
+      (elapsed > 0.7
+        ? " · " +
+          t("Time remaining") +
+          " ≈ " +
+          Math.ceil((elapsed * (1 - n)) / n) +
+          " " +
+          t("Seconds")
+        : "");
+  }).observe(progress, {
+    attributes: true,
+    attributeFilter: ["value", "hidden"],
+  });
+}
+document.querySelectorAll("progress").forEach(timer);
+if (dl) {
+  let serial = 0,
+    url;
+  const box = el("div", "", "flow");
+  box.hidden = true;
+  const holder = dl.closest("#nOut,#result,.bench") || dl.parentElement;
+  holder.after(box);
+  function next() {
+    const file = dl.file,
+      stamp = ++serial;
+    if (url) URL.revokeObjectURL(url);
+    box.replaceChildren();
+    box.hidden = true;
+    const pdf = /\.pdf$/i.test(dl.download);
+    if (
+      !file ||
+      dl.hidden ||
+      (!pdf && !/\.(png|jpe?g|webp)$/i.test(dl.download))
+    )
+      return;
+    const label = el("label", t("Maximum KB")),
+      size = el("input"),
+      status = el("p"),
+      meter = el("progress"),
+      link = el("a");
+    Object.assign(size, {
+      type: "number",
+      min: 5,
+      max: 5000,
+      value: pdf ? 500 : 100,
+      required: true,
+    });
+    label.append(size);
+    box.hidden = false;
+    box.append(el("strong", t("Continue with this result")), label);
+    const buttons = [];
+    for (const [op, name] of pdf
+      ? [["compact", "Compress PDF"]]
+      : [
+          ["shrink", "Compress images"],
+          ["images", "Create PDF"],
+        ]) {
+      const btn = el("button", t(name));
+      box.append(btn);
+      buttons.push(btn);
+      btn.onclick = async () => {
+        if (op !== "images" && !size.reportValidity()) return;
+        buttons.forEach((x) => (x.disabled = true));
+        size.disabled = true;
+        link.hidden = true;
+        meter.value = 0;
+        meter.hidden = false;
+        status.textContent = t("Processing");
+        try {
+          const { processFiles } = await import("./process.js");
+          const { blob, ext } = await processFiles(
+            op,
+            [file],
+            { cap: +size.value },
+            (n) => (meter.value = n),
+          );
+          if (stamp !== serial) return;
+          if (url) URL.revokeObjectURL(url);
+          url = URL.createObjectURL(blob);
+          link.href = url;
+          link.download = "kitlumo-" + op + "." + ext;
+          link.textContent =
+            t("Download") +
+            " " +
+            ext.toUpperCase() +
+            " · " +
+            (blob.size / 1000).toFixed(2) +
+            " KB";
+          link.hidden = false;
+          status.textContent = "";
+        } catch (e) {
+          status.textContent = t(
+            /Page limit/.test(e.message)
+              ? "Choose an unlocked PDF with fewer pages."
+              : /size cannot/.test(e.message)
+                ? "Select a smaller image or increase the size limit."
+                : "Check file type and size, then try again.",
+          );
+        } finally {
+          buttons.forEach((x) => (x.disabled = false));
+          meter.hidden = true;
+          size.disabled = false;
+        }
+      };
+    }
+    size.oninput = () => {
+      link.hidden = true;
+      status.textContent = "";
+    };
+    if (pdf)
+      box.append(
+        el(
+          "small",
+          t("Keep a copy. Compressing a PDF turns text into images."),
+        ),
+      );
+    meter.setAttribute("aria-label", t("Processing"));
+    meter.max = 100;
+    meter.hidden = link.hidden = true;
+    status.setAttribute("role", "status");
+    box.append(meter, status, link);
+    timer(meter);
+  }
+  new MutationObserver(next).observe(dl, {
+    attributes: true,
+    attributeFilter: ["href", "hidden", "download"],
+  });
 }

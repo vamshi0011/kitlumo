@@ -60,6 +60,7 @@ try {
   await p.locator(".viewControls input").press("ArrowRight");
   await p.waitForSelector(".wipe");
   await p.click(".viewControls button:nth-child(2)");
+  await p.waitForFunction(()=>document.querySelector("dialog[open] img")?.naturalWidth>0);
   await p.click("dialog[open] button");
   await p.selectOption("[name=profile]", "ssc-photo");
   assert.match(await p.innerText("#rules"), /Live photo required/);
@@ -73,6 +74,7 @@ try {
   };
   await p.setInputFiles("#pick", pdf);
   await p.waitForSelector(".tile:nth-child(3)");
+  await p.waitForFunction(()=>document.querySelector(".tile img")?.naturalWidth>0);
   await p.dragAndDrop(".tile:first-child", ".tile:nth-child(2)");
   assert.equal(await p.inputValue("[name=order]"), "2,1,3");
   await p.click(".editRow button:first-child");

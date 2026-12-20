@@ -33,17 +33,58 @@ const keys = [
   "Result",
 ];
 const ui = {};
-export function extraLabels(lang) {
+export function extraLabels(lang, full) {
+  const common = [
+    "Start with a file",
+    "Home",
+    "Saved",
+    "Tools",
+    "Next step",
+    "Time remaining",
+    "Seconds",
+    "Local usage summary",
+    "Clear usage data",
+    "Successful downloads",
+    "Continue with this result",
+    "Keep a copy. Compressing a PDF turns text into images.",
+    "Compress PDF",
+    "Compress images",
+    "Create PDF",
+    "Maximum KB",
+    "Processing",
+    "Download",
+    "Choose an unlocked PDF with fewer pages.",
+    "Select a smaller image or increase the size limit.",
+    "Clear",
+    "Check file type and size, then try again.",
+  ];
+  const extra =
+    lang === "en"
+      ? {}
+      : JSON.parse(readFileSync("translations/" + lang + "-nine.json"));
+  if (full)
+    for (const line of readFileSync("nine.txt", "utf8").trim().split("\n"))
+      common.push(line.split("|")[3]);
+  const key = lang + full;
   if (lang === "en") return "";
-  if (!ui[lang]) {
+  if (!ui[key]) {
     const d = JSON.parse(readFileSync("translations/" + lang + "-studio.json"));
-    ui[lang] =
+    ui[key] =
       '<script type="application/json" id="extras">' +
-      JSON.stringify(Object.fromEntries(keys.map((k) => [k, d[k]]))).replaceAll(
-        "<",
-        "\\u003c",
-      ) +
+      JSON.stringify(
+        Object.fromEntries(
+          [
+            ...keys,
+            ...(full
+              ? [
+                  ...common,
+                  ...readFileSync("nine-labels.txt", "utf8").trim().split("\n"),
+                ]
+              : common),
+          ].map((k) => [k, extra[k] || d[k]]),
+        ),
+      ).replaceAll("<", "\\u003c") +
       "</script>";
   }
-  return ui[lang];
+  return ui[key];
 }

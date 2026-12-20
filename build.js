@@ -1,3 +1,4 @@
+import {additions,renderNine} from './nine-pages.js'
 import {offline,extraLabels} from './offline.js'
 import {studio,renderStudio,checker,examGuides} from './studio-pages.js'
 import {install} from './install.js'
@@ -40,7 +41,7 @@ const write = (name, body) => writeFileSync("dist/" + name, body);
 const bundle = await build({
   metafile: true,
   entryPoints: [
-    "studio.js","features.js","extras.css",
+    "nine.js","heic-worker.js","studio.js","features.js","extras.css",
     "intent.js",
     "intent.css",
     "app.js",
@@ -91,13 +92,13 @@ const badge = (t) =>
 const card = (t) =>
   `<article data-id="${t.id}" data-group="${t.group}"><a href="/${t.id}/">${badge(t)}<h3>${t.title}</h3><p>${t.desc}</p></a>${save(t)}</article>`;
 const home = `<section class="hero"><div><h1>Small tools.<br><span>Big time savers.</span></h1><p>Edit PDFs, shrink photos and format text.<br>Your tools run on your device. Your files stay yours.</p><label class="search">${icon("Search", 22)}<input type="search" placeholder="Find a tool or task…" aria-label="Search tools" id="search"><kbd>/</kbd></label><div class="quick">Quick access<a href="/merge-pdf/">Merge PDF</a><a href="/compress-image/">Compress image</a><a href="/qr-code/">QR code</a></div></div><img src="/stack.svg" alt="" width="520" height="350"></section>
-<section id="tools"><div class="row"><h2 id="heading">Explore tools</h2><span id="count" aria-live="polite">75 tools</span><select id="order" aria-label="Sort tools"><option>Featured</option><option>A–Z</option></select></div>
+<section id="tools"><div class="row"><h2 id="heading">Explore tools</h2><span id="count" aria-live="polite">90 tools</span><select id="order" aria-label="Sort tools"><option>Featured</option><option>A–Z</option></select></div>
 <div class="filters">${Object.entries({All:groups.All,PDF:groups.PDF,Exams:"GraduationCap",...groups})
   .map(
     ([g, i]) =>
       `<button data-filter="${g}" aria-pressed="${g === "All"}">${icon(i, 16)}${g === "All" ? "All tools" : g}</button>`,
   )
-  .join("")}</div><div class="grid">${[...catalog.slice(0,4),checker,...studio.slice(0,6),...catalog.slice(4),...studio.slice(6,-1)].map(card).join("")}</div>
+  .join("")}</div><div class="grid">${[...catalog.slice(0,4),checker,...studio.slice(0,6),...catalog.slice(4),...studio.slice(6,-1),...additions].map(card).join("")}</div>
 <div id="empty" hidden><h3>No matching tools</h3><p>Clear filters or use the bookmark on a tool to save it here.</p><a href="/">Show all tools</a></div></section>`;
 const pages = [];
 function page(slug, title, desc, content, tool) {
@@ -108,7 +109,7 @@ function page(slug, title, desc, content, tool) {
       ? `<link rel="canonical" href="${origin + path}"><meta property="og:url" content="${origin + path}">`
       : "";
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Kitlumo</title><meta name="description" content="${desc}"><meta property="og:title" content="${title} | Kitlumo"><meta property="og:description" content="${desc}">${meta}${slug === "" && token ? '<meta name="google-site-verification" content="' + token + '">' : ""}${preview || slug === "404" ? '<meta name="robots" content="noindex">' : ""}<link rel="icon" href="/mark.svg"><link rel="preload" href="/manrope.woff2" as="font" crossorigin><link rel="stylesheet" href="/style.css">${tool ? preload + '<link rel="stylesheet" href="/workspace.css"><script type="module" src="/tool.js"></script>' : ""}<script src="/app.js" type="module"></script>
-<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": tool || studio.some(s=>s.id===slug) ? "WebApplication" : slug === "contact" ? "ContactPage" : slug === "about" ? "AboutPage" : guides.some((g) => g[0] === slug) ? "Article" : "WebPage", ...(origin && slug !== "404" ? { url: origin + path } : {}), inLanguage: "en", name: title, description: desc, ...(tool ? { applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: 0, priceCurrency: "USD" } } : {}) })}</script></head>
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": tool || additions.some(s=>s.id===slug) || studio.some(s=>s.id===slug) ? "WebApplication" : slug === "contact" ? "ContactPage" : slug === "about" ? "AboutPage" : guides.some((g) => g[0] === slug) ? "Article" : "WebPage", ...(origin && slug !== "404" ? { url: origin + path } : {}), inLanguage: "en", name: title, description: desc, ...(tool ? { applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: 0, priceCurrency: "USD" } } : {}) })}</script></head>
 <body data-page="${slug}"><a class="skip" href="#main">Skip to content</a><header><nav class="wrap">${brand}<a href="/#tools" id="all">All tools</a><a href="/#saved" id="savedLink">${icon("Bookmark", 17)}Saved</a><a href="/guides/" class="navguide">Guides</a><a href="/about/" class="about">About</a><button id="theme" aria-label="Toggle dark theme">${icon("Moon")}${icon("Sun")}</button></nav></header>
 <main class="wrap" id="main"><noscript>Enable JavaScript to run tools on this device.</noscript>${content}</main>
 <footer><div class="wrap">${brand}<a href="/guides/">Guides</a><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/contact/">Contact</a></div></footer></body></html>`;
@@ -187,13 +188,14 @@ for (const [slug, title, desc, detail] of policies)
       detail +
       "</section>",
   );
+renderNine({page,back,badge,save,all:[...catalog,...studio,...additions]});
 renderStudio({page,save,badge,back,icon});
 publish({ origin, preview, write, pages, brand, icon });
 expand({origin,write,pages,icon})
 for(const path of [...pages,"/404.html"]){
  const file=path==="/404.html"?"404.html":path.slice(1)+"index.html"
  const html=readFileSync("dist/"+file,"utf8")
- write(file,html.replace("</head>",extraLabels(html.match(/<html lang="(.*?)"/)[1])+'<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/extras.css"><script type="module" src="/features.js"></script></head>'))
+ write(file,html.replace("<footer",'<aside data-ad-slot="after-content" hidden></aside><footer').replace("</head>",extraLabels(html.match(/<html lang="(.*?)"/)[1],html.includes("nineForm"))+'<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/extras.css"><script type="module" src="/features.js"></script></head>'))
 }
 write("sw.js",readFileSync("sw.js","utf8").replace("BUILD_ID",process.env.GITHUB_SHA||Date.now().toString()))
 write(
@@ -217,7 +219,7 @@ write(
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self' blob: data:
+  Content-Security-Policy: default-src 'self'; img-src 'self' blob: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; connect-src 'self'; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self' blob: data:
 `,
 );
 console.log(
@@ -227,7 +229,7 @@ console.log(
 );
 
 const notices = [
-  "fflate","@tensorflow/tfjs","@upscalerjs/default-model","pdfjs-dist",
+  "jsqr","jsbarcode","heic-decode","libheif-js","@js-temporal/polyfill","jsbi","fflate","@tensorflow/tfjs","@upscalerjs/default-model","pdfjs-dist",
   "docx",
   "tesseract.js",
   "tesseract.js-core",
@@ -257,6 +259,9 @@ notices.push(
   "Tesseract language data from tessdata_best and tessdata_fast via @tesseract.js-data. See https://github.com/tesseract-ocr/tessdata_best and https://github.com/tesseract-ocr/tessdata_fast (Apache 2.0).",
 );
 notices.push("TensorFlow.js · Apache License 2.0\n"+readFileSync("apache-license.txt","utf8"));
+notices.push(readFileSync("node_modules/libheif-js/libheif-wasm/LICENSE","utf8"))
+notices.push("heic-decode · Kiril Vatev · ISC · https://github.com/catdad-experiments/heic-decode")
+notices.push("libheif-js 1.23.7, unmodified WASM bundle (LGPL-3.0). Source and rebuild instructions: https://github.com/catdad-experiments/libheif-js and https://github.com/strukturag/libheif/releases/tag/v1.23.7");
 write("licenses.txt", notices.join("\n\n"));
 for (const path of pages) {
   const source = readFileSync("dist" + path + "index.html", "utf8");

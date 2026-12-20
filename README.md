@@ -1,6 +1,6 @@
-# Kitlumo 8.0
+# Kitlumo 9.0
 
-45 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of ten languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
+60 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of ten languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
 
 ## Develop
 
@@ -113,3 +113,19 @@ The exam checker evaluates JPEG signatures, decimal KB and dimensions. Check eac
 Ten interface languages include Telugu, Tamil, Arabic and Indonesian. Machine translations require native review, particularly exam instructions. OCR retains its six separate recognition languages. Edit questions.txt and upgrade.txt with the corresponding translations/*-extra.json.
 
 After production verification, export the English Queries.csv report for two equal periods from Google Search Console. Keep exports outside the repository. Run node keywords.js ../current.csv ../previous.csv to compare clicks and average position. Positive rank gain means a lower numerical position. Missing queries have no inferred change. The script does not contact Google or collect visitor data.
+
+## Version 9
+
+90 tools and presets in 10 languages. The 15 new workflows use nine.txt and translations/*-nine.json. The home shortcut examines file headers locally before offering supported actions. Single images can be compressed, re-encoded or placed in a PDF. Multiple images can produce JPEGs in a ZIP or a multi-page PDF. Merge matching PDFs and use the result controls for compression. Preserve originals because raster compression can remove links, editability and signatures. Up to 8 pages can be raster compressed and PDF comparison is limited to 12 pages per file. Differences are estimated from previews, not forensic comparisons. The HEIC worker decodes the first supported still only. Built-in device limits still apply. The visual calculator uses an allowlisted expression parser with no dynamic code execution.
+
+The exam kit uses editable maximum sizes, not a guarantee of eligibility. Measure printed photo sheets at 100% scale. The calculator links to the VTU 2015/2017/2018 rule and the December 2017 University of Delhi CBCS undergraduate notice. Check the scheme on your transcript. Time zones use the browser's installed data. The typing score compares final Unicode code points and time since first input.
+
+### Operator reports
+
+Build with SITE_URL set to your production HTTPS origin. Run the following commands locally from a trusted shell. Keep access tokens out of build variables, history, commits, browser JavaScript and public files. No credentials are required to serve the site.
+
+- node traffic.js search uses a short-lived read-only OAuth GSC_ACCESS_TOKEN for a verified Search Console property. Set GSC_PROPERTY for a matching sc-domain property. It reports seven days ending three days before the current UTC date.
+- node traffic.js traffic uses CF_ZONE_ID and a read-only CF_ANALYTICS_TOKEN for a proxied Cloudflare zone. It selects known site pages among the 100 most requested paths for the past 23 hours. Request counts can include bots and repeat loads. These are not unique visitor counts. API availability depends on the account and hostname.
+- node keywords.js remains available for exported reports. No access tokens or external analytics scripts are shipped to visitors. The local usage summary counts download clicks, including retries, on this browser. Its reset control removes the count.
+
+Builds validate internal page links and alternate URLs. pages.js checks preview assets. Each push runs verification. The hidden after-content slot is a placement marker only. It serves no ads. No ad provider or consent management configuration is enabled.

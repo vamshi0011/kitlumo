@@ -20,7 +20,7 @@ function localize(source, dict, prefix, lang, path, origin) {
         k,
       ) ||
       !k ||
-      preserve.has(k)
+      preserve.has(k) || /^(VTU ·|DU ·)/.test(k)
     )
       return x;
     if (k.endsWith(" | Kitlumo"))
@@ -92,13 +92,13 @@ export function expand({ pages, origin, write, icon }) {
       ? JSON.parse(read("translations/" + lang + "-studio.json"))
       : {};
     const additions=j?JSON.parse(read("translations/"+lang+"-extra.json")):{}
-    Object.assign(dict, extra, additions);
+    Object.assign(dict, extra, additions);if(j)for(const [k,v] of Object.entries(JSON.parse(read("translations/"+lang+"-nine.json"))))dict[k]??=v;
     const messages = j
       ? JSON.parse(read("translations/" + lang + "-ui.json"))
       : {};
     Object.assign(messages, extra,additions);
     for (const [k, ...values] of overrides) if (j && values[j-1]) dict[k] = values[j - 1];
-    if (j) dict["75 tools"] =  "75 " + dict.tools;
+    if (j) dict["90 tools"] =  "90 " + dict.tools;
     for (const [i, t] of languages[0].tasks.entries())
       dict[t[0]] = l.tasks[i][0];
     for (const k of [
