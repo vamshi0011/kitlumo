@@ -1,6 +1,6 @@
-# Kitlumo 10.0
+# Kitlumo 15.0
 
-70 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of twenty languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
+80 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of twenty languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
 
 ## Develop
 
@@ -33,7 +33,7 @@ After deployment check the homepage, direct tool URLs, unknown URLs, /robots.txt
 
 ## Publishing and editorial settings
 
-The portable package contains 2,260 localized pages plus a dedicated 404 response. The editorial content is rendered as HTML during the build. Native details elements keep answers usable with JavaScript switched off. The tool itself requires scripts. Update lessons.txt and checks.txt together, using the existing slug, four paragraphs, five question and answer pairs and a separate practical check. The build validates each guide and fails for missing material or duplicate descriptions.
+The portable package contains 2,460 localized pages plus a dedicated 404 response. The editorial content is rendered as HTML during the build. Native details elements keep answers usable with JavaScript switched off. The tool itself requires scripts. Update lessons.txt and checks.txt together, using the existing slug, four paragraphs, five question and answer pairs and a separate practical check. The build validates each guide and fails for missing material or duplicate descriptions.
 
 Build-time variables are optional. Never use login credentials here. All configured values appear in the public website.
 
@@ -53,7 +53,7 @@ Editorial length checks are project-specific and do not predict ad approval or s
 
 ## Version 4 device safeguards
 
-Displayed MB limits are approximate. The exact caps are 20,971,520 and 41,943,040 bytes for the core tools and 15,728,640 bytes for the specialized PDF tools. One KB is 1,000 bytes and one MB is 1,000,000 bytes.
+Displayed MB limits are approximate. The exact caps are 20,971,520 and 41,943,040 bytes for the core tools. See the current workflow table for specialized PDF limits. One KB is 1,000 bytes and one MB is 1,000,000 bytes.
 
 The conservative profile applies when a mobile platform is detected, the browser reports at most 4 GB of device memory, or the device reports multitouch. These hints are imperfect. The profile is independent of screen width.
 
@@ -76,17 +76,13 @@ Run node benchmark.js on Linux after building to sample uncached page loads. See
 
 The 8 new tasks in ten languages are linked from the homepage PDF section and have their own forms. The original 32 pages also have five translations in version 6. Edit locales.txt for task titles, summaries, interface prompts, instructions and limitations. search-pages.js renders the language switcher and cross-links. intent.js runs the conversions on demand. These are machine translations. Review terminology in each target market before promotion.
 
-For indexable production metadata, build with the public SITE_URL. Each localized URL then has a canonical pointing to itself, twenty reciprocal language links and an English x-default. The host-independent upload ZIP provides ordinary in-page language links until rebuilt for its final host. Verify the production sitemap contains 504 pages. See https://developers.google.com/search/docs/specialty/international/localized-versions for the format. Check real impressions by URL and country after launch. No keyword traffic, ranking or government upload requirement has been verified.
+For indexable production metadata, build with the public SITE_URL. Each localized URL then has a canonical pointing to itself, twenty reciprocal language links and an English x-default. The host-independent upload ZIP provides ordinary in-page language links until rebuilt for its final host. Verify the production sitemap contains 2,460 pages. See https://developers.google.com/search/docs/specialty/international/localized-versions for the format. Check real impressions by URL and country after launch. No keyword traffic, ranking or government upload requirement has been verified.
 
-New tasks accept up to 15.73 MB combined, with up to 10 PDFs for merging and 250 pages total. The compression tools accept up to six pages. They pass through inputs below the selected threshold and rasterize larger pages to a new PDF. This can discard links, accessibility tags, interactive elements, attachments and digital signatures. Inspect the entire result before use. Prefer the signed original. These tools do not certify application eligibility.
-
-DOCX export uses a text layer for editable outputs, tab stops for widely spaced marksheet columns, or a picture per page in layout mode. Plain text and marksheet modes process up to 20 pages, layout up to six, mobile up to five and OCR up to three. Choose a single source page for longer files up to 250 pages. Word files are working copies. OCR and document order can be incorrect.
-
-Keep the full output folder together at the host root. The PDF reader, OCR engine, fonts and twenty language models load from this host only when needed. Preserve the headers for same-origin assets and WebAssembly. Model files with the .traineddata.gz extension must be served as files. Test the published OCR endpoint after hosting. This release has no ad scripts. Avoid third-party scripts in sensitive conversion workspaces.
+See the current limits at the top of each PDF tool. Earlier release notes describe historical behavior. Keep the signed original and check every output. Image pages lose interactive features and can change fine detail.
 
 ## Localization
 
-Each language has 84 pages. English core pages use the root URL, and English PDF tasks use /en/. The other languages use /es/, /pt/, /fr/, /de/ and /hi/ across the site. The 404 response includes multilingual recovery links. Third-party license notices and developer documentation retain their original language.
+Each language has 123 pages. English core pages use the root URL, and English PDF tasks use /en/. The other languages use /es/, /pt/, /fr/, /de/ and /hi/ across the site. The 404 response includes multilingual recovery links. Third-party license notices and developer documentation retain their original language.
 
 The core page generator in international.js reads the English build with parse5, translates text and metadata, preserves option values and maps internal links. Edit translations/LANG.json for page content and translations/LANG-ui.json for tool messages. labels.txt overrides short labels in Spanish, Portuguese, French, German and Hindi order. When changing English text, update the corresponding dictionary keys in all five languages. No external translation API runs during build or in the browser.
 
@@ -139,3 +135,29 @@ Passport pages are framing previews, not official prints, face checks or applica
 Recent history and download counts now require explicit opt-in in the home page usage summary. That control also clears local preferences and offline resources. Old descriptions in the release history are historical. Files stay on the device during processing. Offline mode downloads shared resources including all OCR packs and pages for the current language. A new deployment can clear an older cache.
 
 Run npm run verify for the Chromium checks. With Playwright Firefox and WebKit installed, run node v10-test.js firefox and node v10-test.js webkit after a build. These are desktop engines emulating a narrow viewport. They do not replace testing on a physical phone.
+
+## Versions 11–15
+
+The current catalog has 110 tools and presets per language and 2,460 localized routes. Each new page uses a separate URL and a dynamically loaded module. The mark and homepage headline are unchanged. Localized labels need native-speaker review.
+
+| Workflow | Conservative profile | Standard profile |
+| --- | --- | --- |
+| Lossless PDF compression | 20 MB, 100 pages | 110 MB, 500 pages |
+| Opt-in image conversion in that compressor | 18 pages | 80 pages |
+| Dedicated 100/200 KB tasks | 20 MB, 10 pages | 40 MB, 24 pages |
+| PDF to editable DOCX via text pages | 20 MB, 60 pages | 100 MB, 250 pages |
+| PDF to same-look Word | 20 MB, 15 pages | 100 MB, 50 pages |
+| Scanned PDF to Word | 20 MB, 5 pages | 100 MB, 15 pages |
+| PDF to JPG or PNG | 25 MB, 25 selected pages | 100 MB, 100 selected pages |
+| PDF Page Manager | 20 MB, 150 pages | 60 MB, 1,000 pages |
+| Searchable PDF and mixed Word | 20 MB, 12 pages | 60 MB, 45 pages |
+| Camera and batch images | 20 MB, 10 files | 40 MB, 10 files |
+
+These are admission limits. Image dimensions, total output, memory use and browser support can impose tighter limits. Use smaller ranges for large documents. A 100 MB PDF can have little or no lossless size reduction. The lossless tool uses a local qpdf worker and checks page sizes and extracted text. A smaller output is used only if those checks pass. The preview does not establish pixel equality. Image conversion can lose text, links and forms. Keep originals, especially signed documents.
+
+The page manager crops the visible area. It cannot redact content. Preview-based duplicate and blank warnings are suggestions. Use point units for crop margins. Editing adds content above the original page and supports common form fields. Place a note or picture by tapping the page. Drag for highlights and signatures. Use unrotated pages with a zero crop origin and text supported by Helvetica. Inspect the actual saved output. Recovery can omit damaged information. Scanner corner adjustment and shadow reduction are manual.
+
+Office export detects rows from text coordinates, generates slides as pictures and can create a text DOCX with OCR on pages without any text. Searchable PDF supports a subset of Latin languages. Rotated scans and characters outside the supported font can fail. OCR scores are estimates. Verify names, amounts, layout, accents and page order before submitting.
+
+Batch settings contain option values only. Completion notifications require an explicit action and browser permission. Processing needs an open tab. Firefox uses ZIP for AVIF delivery. The empty ad placeholder is disabled. No subscriptions or billing are active.
+Keep the full output folder together at the host root. The PDF reader, OCR engine, fonts and twenty language models load from this host only when needed. Preserve the headers for same-origin assets and WebAssembly. Model files with the .traineddata.gz extension must be served as files. Test the published OCR endpoint after hosting. This release has no ad scripts. Avoid third-party scripts in sensitive conversion workspaces.

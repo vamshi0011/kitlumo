@@ -97,6 +97,7 @@
   box-shadow: 0 2px 8px #0002;
 }
 .lab .tile15 {
+  overflow-wrap: anywhere;
   padding: 6px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -127,7 +128,11 @@
 .lab summary {
   cursor: pointer;
 }
+.lab [hidden] {
+  display: none !important;
+}
 .lab .draw15 {
+  max-height: none;
   touch-action: none;
   cursor: crosshair;
   width: 100%;
@@ -141,6 +146,11 @@
 }
 .lab .row15 input[type="color"] {
   height: 50px;
+}
+.lab .row15 button:focus-visible,
+.lab a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
 }
 .lab .note15:empty {
   display: none;

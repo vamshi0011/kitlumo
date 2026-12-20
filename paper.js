@@ -18,6 +18,7 @@ import {
   MB,
   large,
 } from "./lab-core.js";
+import { inspect } from "./safety.js";
 import { render, bitmap, canvas } from "./process.js";
 export function paper(api) {
   if (api.id === "scan-to-pdf") return scanner(api);
@@ -203,6 +204,7 @@ export function paper(api) {
           !["image/jpeg", "image/png"].includes(f.type)
         )
           fail("Only PNG and JPEG signatures or pictures are supported.");
+        await inspect([f], "Images");
         a.img = await bitmap(f);
         a.file = f;
         a.h = (a.size * a.img.height) / a.img.width;
@@ -470,7 +472,11 @@ function scanner({ fields, pick, reset, error }) {
       base = null;
       c.hidden = true;
     },
-    async load(fs) {
+    async load(fs, signal) {
+      for (const f of fs) {
+        await inspect([f], "Images");
+        signal.throwIfAborted();
+      }
       files = fs;
       points = files.map(corners);
       page.max = files.length;

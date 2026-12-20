@@ -68,9 +68,17 @@ try {
   const sorted = await PDFDocument.load(await run());
   assert.equal(sorted.getPage(0).getWidth(), 600);
   await p.getByLabel("Separate files").check();
-  await run("zip");
+  const split = (await import("fflate")).unzipSync(await run("zip"));
+  for (const [i, entry] of Object.values(split).entries()) {
+    const single = await PDFDocument.load(entry);
+    assert.equal(single.getPageCount(), 1);
+    assert.equal(single.getPage(0).getWidth(), [600, 360][i]);
+  }
   await go("upload-ready");
-  await run();
+  assert((await run()).length < 200000);
+  await p.getByLabel("Page order").fill("2");
+  const second = await PDFDocument.load(await run("pdf", 1));
+  assert.equal(second.getPage(0).getWidth(), 600);
   await go("upload-error-fixer", null);
   await p.locator("#workbench textarea").fill("Under 200 KB");
   await p.locator("#workbench select").selectOption("pdf");
@@ -105,14 +113,12 @@ try {
     return c.toDataURL();
   });
   const mixed = await PDFDocument.load(pdf.buffer);
-  mixed
-    .getPage(1)
-    .drawImage(await mixed.embedPng(scan), {
-      x: 0,
-      y: 0,
-      width: 600,
-      height: 360,
-    });
+  mixed.getPage(1).drawImage(await mixed.embedPng(scan), {
+    x: 0,
+    y: 0,
+    width: 600,
+    height: 360,
+  });
   await go("searchable-pdf", {
     ...pdf,
     buffer: Buffer.from(await mixed.save()),
@@ -126,6 +132,20 @@ try {
     workbook.worksheets[1].getSheetValues().flat().join(" "),
     /Hello/i,
   );
+  await go("batch-images", [pic, pic]);
+  await p.getByLabel("Width", { exact: true }).fill("135");
+  const zip = await run("zip");
+  const { unzipSync } = await import("fflate");
+  assert.equal(
+    PNG.sync.read(Buffer.from(unzipSync(zip)["image-01.png"])).width,
+    135,
+  );
+  await p.locator("#workbench select").first().selectOption("avif");
+  const avif =
+    engine === "firefox"
+      ? unzipSync(await run("avif.zip"))["image-01.avif"]
+      : await run("avif");
+  assert.equal(Buffer.from(avif).toString("ascii", 4, 12), "ftypavif");
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

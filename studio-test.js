@@ -130,6 +130,15 @@ try {
       if (["order", "reverse"].includes(op))
         assert.equal(out.getPage(0).getWidth(), 400);
     }
+    if (op === "split") {
+      const docs = Object.values(unzipSync(buf));
+      for (const [index, bytes] of docs.entries()) {
+        const piece = await PDFDocument.load(bytes);
+        assert.equal(piece.getPageCount(), 1);
+        assert.equal(piece.getPage(0).getWidth(), [300, 400][index]);
+        assert(piece.getPage(0).node.Contents());
+      }
+    }
     if (op === "ocr") assert(buf.toString().includes("2026"));
     if (ext === "zip") assert.equal(Object.keys(unzipSync(buf)).length, 2);
     if (op === "ai") assert.equal(PNG.sync.read(buf).width, 224);

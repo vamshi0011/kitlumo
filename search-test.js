@@ -68,6 +68,7 @@ try {
       "#pick",
       i === 2 ? [sample, photo] : [0, 1, 6].includes(i) ? photo : sample,
     );
+    if(i<2)await p.check("#imageConsent");
     await p.click("[type=submit]");
     await p.waitForSelector("#stop", { state: "hidden", timeout: 75000 });
     assert(

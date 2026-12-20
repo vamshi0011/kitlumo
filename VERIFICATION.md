@@ -1,5 +1,14 @@
 # Release verification
 
+
+## Version 15
+
+Run npm run verify on Node 24. Use SITE_URL=https://test.invalid for a production metadata test. Run node pages.js separately to validate the GitHub Pages path and noindex preview. The lab-test.js suite accepts chromium, webkit or firefox as the first argument when that browser is installed.
+
+The new tests reopen output files, check page order and ZIP entries, inspect a mixed text and scan PDF through a second spreadsheet export, verify image sizes and AVIF headers, and exercise annotation history, page selection, upload errors and recovery. The v9 tests decode Code 128 with an independent reader, compare identical and changed inputs and check a synthetic GPS-tagged JPEG exported to PNG.
+
+Before public launch, check actual phones, low memory, offline assets, cancellation during long jobs, damaged documents, difficult scans, non-Latin forms, and desktop Office rendering. Synthetic downloads alone do not certify quality or portal acceptance. Leave the preview out of search results.
+
 ## Version 10
 
 The build checks 2,260 page titles, descriptions, internal routes and locale links. pages.js validates the separate preview including the 404. v10-test.js exercises the ten new workflows, including inspecting page dimensions of downloaded PDFs, selecting the browser language and checking the OCR language list. An installed engine can be selected on the command line. Generated translations and OCR results are not certified.

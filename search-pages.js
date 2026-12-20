@@ -82,7 +82,7 @@ export function publish({ origin, preview, write, pages, brand, icon }) {
           `<link rel="alternate" hreflang="x-default" href="${origin + path(languages[0], i)}"><link rel="canonical" href="${origin + url}"><meta property="og:url" content="${origin + url}">`
         : "";
       const ext = i < 3 ? "PDF" : "DOCX";
-      const max = [6, 6, 250, 20, 6, 20, 3, 5][i];
+      const max = [10,10,250,60,15,60,5,12][i];
       const words = JSON.stringify(w).replaceAll("'", "&#39;");
       const langs = languages
         .map(
@@ -98,9 +98,9 @@ export function publish({ origin, preview, write, pages, brand, icon }) {
 <main class="wrap"><div class="langs">${langs}</div><div class="format">PDF → ${ext} ${i === 6 ? " · OCR" : ""}${i === 0 ? " · 100 KB" : i === 1 ? " · 200 KB" : ""}</div>
 <h1>${title}</h1><p class="lead">${desc}</p><div class="work">
 <section class="panel studio"><form data-i="${i}" data-max="${max}" data-words='${words}'>
-<label class="zone"><input id="pick" type="file" accept="application/pdf,.pdf" ${i === 2 ? "multiple" : ""} required><span class="upload">${icon("Files", 32)}</span><span class="pick">${w[2]}</span><small>${i === 2 ? "2–10 PDF · " : ""}${limitLabel(pdfTaskCap)} · ${w[19]} ≤ ${max}</small></label>
+<label class="zone"><input id="pick" type="file" accept="application/pdf,.pdf" ${i === 2 ? "multiple" : ""} required><span class="upload">${icon("Files", 32)}</span><span class="pick">${w[2]}</span><small>${i === 2 ? "2–10 PDF · " : ""}20 MB · ${w[19]} ≤ ${max}</small></label>
 <div id="queue"></div>
-${i >= 3 ? `<label>${w[20]}<select id="range"><option value="all">${w[21]}</option><option value="one" ${i === 7 ? "selected" : ""}>${w[22]}</option></select></label><label ${i === 7 ? "" : "hidden"} id="number">${w[20]}<input id="page" type="number" min="1" max="250" value="1"></label>` : ""}
+${i >= 3 ? `<label>${w[20]}<select id="range"><option value="all">${w[21]}</option><option value="one" ${i === 7 ? "selected" : ""}>${w[22]}</option></select></label><label ${i === 7 ? "" : "hidden"} id="number">${w[20]}<input id="page" type="number" min="1" max="1000" value="1"></label>` : ""}
 ${i === 6 ? `<label>${w[12]}<select id="language">${languages.slice(0,codes.length).map((v, j) => `<option value="${codes[j]}" ${v === l ? "selected" : ""}>${v.words[1]}</option>`).join("")}</select></label><label class="digitChoice"><input id="digits" type="checkbox"> ${digits[lang]} (0–9)</label>` : ""}
 <div class="row"><button type="submit" class="primary">${w[3]} · ${ext} →</button><button id="stop" type="button" hidden>${w[5]}</button></div>
 </form><div role="status" id="status"></div><a class="primary" id="download" hidden></a></section>

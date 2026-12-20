@@ -25,11 +25,27 @@ const pick = input(form, "Choose files", "file");
 pick.multiple = multi;
 pick.required = true;
 pick.accept = image ? "image/png,image/jpeg,image/webp" : "application/pdf";
+const pagesByTool = {
+  "compress-pdf": [100, 500],
+  "pdf-page-manager": [150, 1000],
+  "upload-ready": [100, 500],
+  "edit-pdf": [40, 160],
+  "repair-pdf": [40, 160],
+  "office-export": [12, 45],
+  "searchable-pdf": [12, 45],
+};
+const pages = pagesByTool[id]?.[small ? 0 : 1];
 const note = el(
   form,
   "small",
-  tr("Limit") + " · " + max + " MB" + (multi ? " · 10" : ""),
+  tr("Limit") +
+    " · " +
+    max +
+    " MB" +
+    (multi ? " · 10 " + tr("Choose files") : "") +
+    (pages ? " · " + tr("Pages") + " ≤ " + pages : ""),
 );
+const notice = el(form, "small", "", "note15");
 const fields = el(form, "div", "", "stack");
 let sourceJob,
   job,
@@ -87,6 +103,8 @@ async function init() {
     ({ handle, load, cleanup } = (await import("./paper.js")).paper(api));
   else if (["office-export", "searchable-pdf"].includes(id))
     ({ handle, load, cleanup } = (await import("./office.js")).office(api));
+  else if (["batch-images"].includes(id))
+    ({ handle, load, cleanup } = (await import("./batch.js")).batch(api));
   else throw Error("Unsupported");
 }
 form.oninput = (e) => {
@@ -99,6 +117,13 @@ pick.onchange = async () => {
   run.textContent = tr("Run");
   run.disabled = false;
   const files = [...pick.files];
+  const bytesIn = files.reduce((s, f) => s + f.size, 0);
+  notice.textContent =
+    bytesIn >= (small ? 10 : 25) * MB
+      ? bytes(bytesIn) +
+        " · " +
+        tr("This operation needs more memory. Try fewer pages.")
+      : "";
   if (files.length > 10 || files.reduce((s, f) => s + f.size, 0) > max * MB) {
     pick.value = "";
     error(Error(large));
@@ -123,6 +148,7 @@ pick.onchange = async () => {
 form.onsubmit = async (e) => {
   e.preventDefault();
   const files = [...pick.files];
+  if (run.disabled) return;
   reset();
   const key = (job = new AbortController());
   key.running = true;

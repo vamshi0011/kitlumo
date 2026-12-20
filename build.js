@@ -42,7 +42,7 @@ const write = (name, body) => writeFileSync("dist/" + name, body);
 const bundle = await build({
   metafile: true,
   entryPoints: [
-    "lab.js","lab.css","nine.js","heic-worker.js","studio.js","features.js","extras.css",
+    "avif-worker.js","lab.js","lab.css","nine.js","heic-worker.js","studio.js","features.js","extras.css",
     "intent.js",
     "intent.css",
     "app.js",
@@ -190,6 +190,7 @@ for (const [slug, title, desc, detail] of policies)
       "</section>",
   );
 for(const tool of lab)labPage(tool,page,back,save,badge);
+copyFileSync("node_modules/@jsquash/avif/codec/enc/avif_enc.wasm","dist/avif_enc.wasm")
 for(const ext of ["wasm","js"])copyFileSync("node_modules/@neslinesli93/qpdf-wasm/dist/qpdf."+ext,"dist/qpdf."+ext)
 copyFileSync("structure-worker.js","dist/structure-worker.js")
 renderNine({page,back,badge,save,all:[...catalog,...studio,...additions]});

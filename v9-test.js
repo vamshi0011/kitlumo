@@ -19,6 +19,23 @@ const pic = {
   mimeType: "image/png",
   buffer: await QRCode.toBuffer("Kitlumo QA", { scale: 8 }),
 };
+// Little-endian EXIF with a GPS IFD and synthetic north latitude.
+const exif = Buffer.from(
+  "45786966000049492a0008000000010025880400010000001a00000000000000020001000200020000004e00000002000500030000003800000000000000110000000100000018000000010000000000000001000000",
+  "hex",
+);
+const jpg = jpeg.encode(PNG.sync.read(pic.buffer), 95).data;
+const tagged = {
+  name: "geo.jpg",
+  mimeType: "image/jpeg",
+  buffer: Buffer.concat([
+    jpg.subarray(0, 2),
+    Buffer.from([255, 225, 0, exif.length + 2]),
+    exif,
+    jpg.subarray(2),
+  ]),
+};
+assert(tagged.buffer.includes(exif));
 async function make(text) {
   const d = await PDFDocument.create();
   d.addPage([320, 440]).drawText(text, { x: 10, y: 192 });
@@ -68,7 +85,7 @@ try {
     await p.waitForFunction(() => !document.querySelector("#nineForm").inert);
     return p.innerText(status);
   }
-  for (const { id } of additions.slice(0,15)) {
+  for (const { id } of additions.slice(0, 15)) {
     await p.goto("/" + id + "/");
     await p.waitForSelector("#nineForm button");
     const files = await p.locator("input[type=file]").all();
@@ -80,9 +97,11 @@ try {
             ? i
               ? pdf2
               : pdf
-            : id === "heic-to-jpg"
-              ? heic
-              : pic,
+            : id === "remove-image-metadata"
+              ? tagged
+              : id === "heic-to-jpg"
+                ? heic
+                : pic,
       );
     if (id === "cgpa-percentage") {
       await p.selectOption("[name=scheme]", "vtu");
@@ -104,9 +123,43 @@ try {
     else if (id === "scientific-calculator") assert.equal(text, "= 9.5");
     else if (id === "cgpa-percentage") assert.match(text, /75.00%/);
     else if (id === "qr-scanner") assert.equal(text, "Kitlumo QA");
-    else if (id === "compare-pdf") assert.match(text, /1 \/ 1/);
-    else {
+    else if (id === "compare-pdf") {
+      assert.match(text, /1 \/ 1/);
+      await files[1].setInputFiles(pdf);
+      assert.match(await run(), /0 \/ 1/);
+    } else {
       const data = await blob();
+      if (id === "remove-image-metadata") {
+        assert(!data.includes(exif));
+        assert(!data.includes(Buffer.from("eXIf")));
+        assert.equal(
+          PNG.sync.read(data).width,
+          PNG.sync.read(pic.buffer).width,
+        );
+      }
+      if (id === "barcode-generator") {
+        const {
+          RGBLuminanceSource,
+          HybridBinarizer,
+          BinaryBitmap,
+          Code128Reader,
+        } = await import("@zxing/library");
+        const { width, height, data: px } = PNG.sync.read(data);
+        const source = new RGBLuminanceSource(
+          Uint8ClampedArray.from({ length: width * height }, (_, i) =>
+            px[i * 4 + 3] ? px[i * 4] : 255,
+          ),
+          width,
+          height,
+        );
+        const reader = new Code128Reader();
+        assert.equal(
+          reader
+            .decode(new BinaryBitmap(new HybridBinarizer(source)))
+            .getText(),
+          "KIT-2026",
+        );
+      }
       if (id === "heic-to-jpg") assert.equal(jpeg.decode(data).width, 72);
       else if (id === "declaration-resizer")
         assert.equal(jpeg.decode(data).width, 800);

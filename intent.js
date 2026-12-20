@@ -1,7 +1,10 @@
-import {limits} from "./safety.js"
-const lowMemory=limits().mb===20
+import { limits } from "./safety.js";
+const lowMemory = limits().mb === 20;
 import { fileSize, pdfTaskCap } from "./sizes.js";
-const extra=JSON.parse(document.querySelector("#labText")?.textContent||"{}"),say=k=>extra[k]||k
+const extra = JSON.parse(
+    document.querySelector("#labText")?.textContent || "{}",
+  ),
+  say = (k) => extra[k] || k;
 const asset = (path) => new URL(path, import.meta.url).href;
 const $ = (s) => document.querySelector(s),
   form = $("form"),
@@ -13,11 +16,43 @@ const $ = (s) => document.querySelector(s),
   dl = $("#download"),
   stop = $("#stop"),
   btn = $("[type=submit]");
-const inputCap=(lowMemory?20:i<2?40:100)*1000000
-const pageCap=(lowMemory?[10,10,250,60,15,60,5,12]:[24,24,1000,250,50,250,15,40])[i]
-const label=form.querySelector("small")
-label.textContent=(i===2?"2–10 PDF · ":"")+fileSize(inputCap)+" · "+w[19]+" ≤ "+pageCap
-if(i===4||i===0||i===1){const info=document.createElement("p");info.textContent=say(i===4?"Image based Word. Text is not editable.":"Check fine print, forms and links.");form.before(info)}
+const inputCap = (lowMemory ? 20 : i < 2 ? 40 : 100) * 1000000;
+const pageCap = (
+  lowMemory
+    ? [10, 10, 250, 60, 15, 60, 5, 12]
+    : [24, 24, 1000, 250, 50, 250, 15, 40]
+)[i];
+const label = form.querySelector("small");
+label.textContent =
+  (i === 2 ? "2–10 PDF · " : "") +
+  fileSize(inputCap) +
+  " · " +
+  w[19] +
+  " ≤ " +
+  pageCap;
+if (i === 4 || i === 0 || i === 1) {
+  const info = document.createElement("p");
+  info.textContent = say(
+    i === 4
+      ? "Image based Word. Text is not editable."
+      : "Check fine print, forms and links.",
+  );
+  form.before(info);
+}
+const consent = document.createElement("input");
+if (i < 2) {
+  consent.type = "checkbox";
+  consent.id = "imageConsent";
+  const wrap = document.createElement("label");
+  wrap.className = "digitChoice";
+  wrap.append(
+    consent,
+    say(
+      "Allow image pages. Text selection, links, forms and signatures can be lost.",
+    ),
+  );
+  form.querySelector(".row").before(wrap);
+}
 let files = [],
   link,
   job;
@@ -35,10 +70,13 @@ $("#theme").onclick = () => {
     localStorage.setItem("theme", JSON.stringify(d));
   } catch {}
 };
-const meter=document.createElement('progress');meter.setAttribute("aria-label",w[6])
-meter.max=100;meter.hidden=true;out.before(meter)
+const meter = document.createElement("progress");
+meter.setAttribute("aria-label", w[6]);
+meter.max = 100;
+meter.hidden = true;
+out.before(meter);
 function reset() {
- meter.hidden=true
+  meter.hidden = true;
   if (job) {
     job.cancelled = true;
     job.task?.destroy()?.catch(() => {});
@@ -80,14 +118,22 @@ function show() {
     $("#queue").append(row);
   });
 }
-form.onchange = () => {
+form.onchange = (e) => {
+  if (e.target === pick) consent.checked = false;
   reset();
   if ($("#number")) $("#number").hidden = $("#range").value === "all";
   files = [...pick.files];
   if (files.length > 10 || files.reduce((s, x) => s + x.size, 0) > inputCap) {
     files = [];
     pick.value = "";
-    out.textContent = say("File size exceeds the limit.")+" · "+fileSize(inputCap);
+    out.textContent =
+      say("File size exceeds the limit.") + " · " + fileSize(inputCap);
+  }
+  if (files.reduce((s, f) => s + f.size, 0) >= (lowMemory ? 10 : 25) * 1000000)
+    out.textContent = say("This operation needs more memory. Try fewer pages.");
+  if (i < 2) {
+    consent.required = (files[0]?.size || 0) >= (i + 1) * 100000;
+    consent.parentNode.hidden = !consent.required;
   }
   show();
 };
@@ -111,27 +157,50 @@ async function compress(j, doc, cap) {
   const { PDFDocument } = await import("pdf-lib");
   const original = files[0];
   if (original.size < cap) return original;
-  const trials=[[lowMemory?1250:1650,.88],[1250,.67],[1020,.49],[850,.35],[650,.23]]
- for(const [round,[side,q]] of trials.entries()){
-  const dest=await PDFDocument.create()
-  let complete=true,total=0
-  for(let n=1;n<=doc.numPages;n++){
-   check(j);meter.value=(round+(n-1)/doc.numPages)*20
-   out.textContent=w[20]+" "+n+" / "+doc.numPages
-   const p=await doc.getPage(n)
-   const {c,v}=await draw(p,side,j)
-   const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",q))
-   c.width=1;p.cleanup();check(j)
-   total+=blob.size
-   if(total>=cap){complete=false;break}
-   dest.addPage([v.width,v.height]).drawImage(await dest.embedJpg(await blob.arrayBuffer()),{width:v.width,height:v.height})
+  if (!consent.checked) fail(9);
+  const trials = [
+    [lowMemory ? 1250 : 1650, 0.88],
+    [1250, 0.67],
+    [1020, 0.49],
+    [850, 0.35],
+    [650, 0.23],
+  ];
+  for (const [round, [side, q]] of trials.entries()) {
+    const dest = await PDFDocument.create();
+    let complete = true,
+      total = 0;
+    for (let n = 1; n <= doc.numPages; n++) {
+      check(j);
+      meter.value = (round + (n - 1) / doc.numPages) * 20;
+      out.textContent = w[20] + " " + n + " / " + doc.numPages;
+      const p = await doc.getPage(n);
+      const { c, v } = await draw(p, side, j);
+      const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", q));
+      c.width = 1;
+      p.cleanup();
+      check(j);
+      total += blob.size;
+      if (total >= cap) {
+        complete = false;
+        break;
+      }
+      dest
+        .addPage([v.width, v.height])
+        .drawImage(await dest.embedJpg(await blob.arrayBuffer()), {
+          width: v.width,
+          height: v.height,
+        });
+    }
+    if (complete) {
+      const data = await dest.save();
+      if (data.length < cap) {
+        if ((await PDFDocument.load(data)).getPageCount() !== doc.numPages)
+          fail(7);
+        return new Blob([data], { type: "application/pdf" });
+      }
+    }
   }
-  if(complete){
-   const data=await dest.save()
-   if(data.length<cap){if((await PDFDocument.load(data)).getPageCount()!==doc.numPages)fail(7);return new Blob([data],{type:"application/pdf"})}
-  }
- }
- fail(9)
+  fail(9);
 }
 async function convert(j, doc, ids) {
   const { Document, Paragraph, ImageRun, Packer, TextRun, Tab } =
@@ -140,7 +209,8 @@ async function convert(j, doc, ids) {
   if (i === 6) {
     const { createWorker } = (await import("tesseract.js")).default;
     check(j);
-    const numeric=$("#digits").checked;const ocr = await createWorker(numeric?"eng":$("#language").value, 1, {
+    const numeric = $("#digits").checked;
+    const ocr = await createWorker(numeric ? "eng" : $("#language").value, 1, {
       workerPath: asset("ocr-worker.js"),
       workerBlobURL: false,
       corePath: asset("ocr-core.js"),
@@ -152,15 +222,22 @@ async function convert(j, doc, ids) {
       ocr.terminate();
       check(j);
     }
-    j.ocr = ocr; if(numeric)await ocr.setParameters({tessedit_char_whitelist:"0123456789 "});
+    j.ocr = ocr;
+    if (numeric)
+      await ocr.setParameters({ tessedit_char_whitelist: "0123456789 " });
   }
   for (const n of ids) {
     check(j);
-    out.textContent = w[20] + " " + n + " / " + doc.numPages;meter.value=90*ids.indexOf(n)/ids.length;
+    out.textContent = w[20] + " " + n + " / " + doc.numPages;
+    meter.value = (90 * ids.indexOf(n)) / ids.length;
     const p = await doc.getPage(n);
     let lines = [];
     if (i === 4 || i === 6) {
-      const { c } = await draw(p, i===4?(lowMemory?1250:1600):lowMemory?1550:2000, j);
+      const { c } = await draw(
+        p,
+        i === 4 ? (lowMemory ? 1250 : 1600) : lowMemory ? 1550 : 2000,
+        j,
+      );
       if (i === 4) {
         const s = Math.min(590 / c.width, 850 / c.height);
         const data = await (
@@ -199,7 +276,13 @@ async function convert(j, doc, ids) {
         }
         if (item.str.trim()) {
           if (row && last != null && x - last > 2)
-            row += i===3 && x-last>12 ? "\t" : /[\u3040-\u30ff\u3400-\u9fff]$/u.test(row)&&/^[\u3040-\u30ff\u3400-\u9fff]/u.test(item.str)?"":" ";
+            row +=
+              i === 3 && x - last > 12
+                ? "\t"
+                : /[\u3040-\u30ff\u3400-\u9fff]$/u.test(row) &&
+                    /^[\u3040-\u30ff\u3400-\u9fff]/u.test(item.str)
+                  ? ""
+                  : " ";
           row += item.str;
           last = x + item.width;
           base = y;
@@ -221,11 +304,14 @@ async function convert(j, doc, ids) {
           .split("\t")
           .flatMap((part, k) => [
             ...(k ? [new TextRun({ children: [new Tab()] })] : []),
-            new TextRun({text:part,rightToLeft:/[\u0590-\u08ff]/u.test(part)}),
+            new TextRun({
+              text: part,
+              rightToLeft: /[\u0590-\u08ff]/u.test(part),
+            }),
           ]);
         children.push(
           new Paragraph({
-            bidirectional:/^[\s\d]*[\u0590-\u08ff]/u.test(line),
+            bidirectional: /^[\s\d]*[\u0590-\u08ff]/u.test(line),
             pageBreakBefore: first && children.length > 0,
             children: runs,
           }),
@@ -273,14 +359,18 @@ async function run(j) {
     cMapUrl: asset("cmaps/"),
     cMapPacked: true,
     wasmUrl: asset("wasm/"),
-    maxImageSize: lowMemory?12000000:16000000,
+    maxImageSize: lowMemory ? 12000000 : 16000000,
     stopAtErrors: true,
   });
   const doc = await j.task.promise;
   check(j);
   const single = $("#range")?.value === "one";
   if (doc.isPureXfa) fail(7);
-  if (!doc.numPages || doc.numPages > 1000 || (!single && doc.numPages > pageCap))
+  if (
+    !doc.numPages ||
+    doc.numPages > 1000 ||
+    (!single && doc.numPages > pageCap)
+  )
     fail(23);
   if (i < 2) return compress(j, doc, i === 0 ? 100000 : 200000);
   const ids = single
@@ -296,7 +386,9 @@ form.onsubmit = async (e) => {
     out.textContent = w[7];
     return;
   }
-  const j = (job = {});meter.value=0;meter.hidden=false;
+  const j = (job = {});
+  meter.value = 0;
+  meter.hidden = false;
   btn.disabled = true;
   stop.hidden = false;
   out.textContent = w[6] + "…";
@@ -321,9 +413,14 @@ form.onsubmit = async (e) => {
     dl.hidden = false;
     out.textContent = fileSize(result.size);
   } catch (err) {
-    if (!j.cancelled) out.textContent = err.reason===23?say("Too many pages. Use a shorter range.")+" · "+pageCap:w[err.reason || 7];
+    if (!j.cancelled)
+      out.textContent =
+        err.reason === 23
+          ? say("Too many pages. Use a shorter range.") + " · " + pageCap
+          : w[err.reason || 7];
   } finally {
-    clearTimeout(timer);if(job===j)meter.hidden=true;
+    clearTimeout(timer);
+    if (job === j) meter.hidden = true;
     if (job === j) {
       j.task?.destroy()?.catch(() => {});
       j.ocr?.terminate();

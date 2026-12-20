@@ -217,7 +217,7 @@ export function manager(api) {
   return {
     cleanup,
     async load(files, signal) {
-      const cap = small ? 150 : 1000;
+      const cap = ready ? (small ? 100 : 500) : small ? 150 : 1000;
       for (const [i, f] of files.entries()) {
         await guard(f);
         signal.throwIfAborted();
@@ -244,7 +244,8 @@ export function manager(api) {
         src = [];
       for (const f of files) {
         const doc = await PDFDocument.load(await f.arrayBuffer());
-        if (doc.getForm().getFields().length) fail(signed);
+        if (doc.getForm().getFields().length)
+          fail(tr("Fill fields") + " · " + tr("Keep all original pages"));
         src.push(doc);
       }
       const out = await PDFDocument.create(),
