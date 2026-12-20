@@ -63,6 +63,19 @@ try {
   await go("compress-pdf");
   await run();
   assert.equal(await p.locator("#results canvas").count(), 2);
+  await go("pdf-page-manager");
+  await p.getByLabel("Page order").fill("2,1");
+  const sorted = await PDFDocument.load(await run());
+  assert.equal(sorted.getPage(0).getWidth(), 600);
+  await p.getByLabel("Separate files").check();
+  await run("zip");
+  await go("upload-ready");
+  await run();
+  await go("upload-error-fixer", null);
+  await p.locator("#workbench textarea").fill("Under 200 KB");
+  await p.locator("#workbench select").selectOption("pdf");
+  await run(null);
+  assert.match(await p.locator("#results a").getAttribute("href"), /kb=200/);
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

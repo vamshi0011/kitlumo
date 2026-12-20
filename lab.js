@@ -79,7 +79,11 @@ async function init() {
   if (id === "compress-pdf") {
     const compress = compression(fields);
     handle = async (files, ctx) => compress(files[0], ctx);
-  } else throw Error("Unsupported");
+  } else if (
+    ["pdf-page-manager", "upload-ready", "upload-error-fixer"].includes(id)
+  )
+    ({ handle, load, cleanup } = (await import("./manager.js")).manager(api));
+  else throw Error("Unsupported");
 }
 form.oninput = (e) => {
   if (e.target !== pick && !job?.running) reset();
@@ -103,6 +107,7 @@ pick.onchange = async () => {
       await load(files, key.signal);
     } catch (e) {
       if (sourceJob === key) {
+        cleanup?.();
         pick.value = "";
         error(e);
       }

@@ -83,6 +83,7 @@ const fields = () => {
   }
   return values;
 };
+if(document.body.dataset.page==="passport-photo"){const q=new URLSearchParams(location.search);for(const [k,n] of [["w","width"],["h","height"],["kb","cap"]]){const f=form.elements[n],v=Number(q.get(k));if(f&&Number.isInteger(v)&&v>=1&&v<=Number(f.max))f.value=v}if(q.has("dimensions"))form.elements.cap.value=5000}
 viewer($(".canvases"), before, after);
 const history = edits(form, () => refresh());
 const order =
