@@ -76,6 +76,16 @@ try {
   await p.locator("#workbench select").selectOption("pdf");
   await run(null);
   assert.match(await p.locator("#results a").getAttribute("href"), /kb=200/);
+  await go("edit-pdf");
+  await p.getByLabel("Note", { exact: true }).fill("Confirmed");
+  await p.locator("canvas.draw15").click();
+  await p.getByRole("button", { name: "Undo", exact: true }).click();
+  await p.getByRole("button", { name: "Redo", exact: true }).click();
+  await run();
+  await go("repair-pdf");
+  await run();
+  await go("scan-to-pdf", [pic, pic]);
+  await run();
   assert.deepEqual(errors, []);
 } finally {
   await b.close();

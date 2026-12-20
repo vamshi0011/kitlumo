@@ -83,6 +83,8 @@ async function init() {
     ["pdf-page-manager", "upload-ready", "upload-error-fixer"].includes(id)
   )
     ({ handle, load, cleanup } = (await import("./manager.js")).manager(api));
+  else if (["edit-pdf", "repair-pdf", "scan-to-pdf"].includes(id))
+    ({ handle, load, cleanup } = (await import("./paper.js")).paper(api));
   else throw Error("Unsupported");
 }
 form.oninput = (e) => {
