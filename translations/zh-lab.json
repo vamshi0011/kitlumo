@@ -163,7 +163,7 @@
  "Spreadsheet rows use text coordinates and may need correction. Slides are pictures. Complex merged cells and original styling cannot be reconstructed reliably.": "电子表格行使用文本坐标,可能需要更正。 幻灯片就是图片。 复杂的合并单元格和原始样式无法可靠地重建。",
  "Make a PDF Searchable": "制作一个PDF可搜索",
  "Recognize scanned pages and add a searchable text layer in your browser.": "识别扫描页面,并在浏览器中添加可搜索的文本图层。",
- "Pages with selectable text are skipped. Check names and numbers. Recognition and text placement are estimates.": "包含可选择文本的页面将被跳过。 检查姓名和号码。 识别和文本放置是估算。",
+ "Check names and numbers. Recognition and text placement are estimates.": "检查姓名和号码。 识别和文本放置是估算。",
  "Batch Image Workshop": "批量影像工作坊",
  "Resize, sharpen and convert multiple images and download a ZIP.": "调整大小,锐化并转换多张图像,然后下载一个ZIP。",
  "Review each output. Compression can change detail. Saved settings stay on this device and never contain your photos.": "逐一查看。 压缩可以改变细节。 保存的设置请留在此设备上,切不包含您的照片。"

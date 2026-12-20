@@ -1,3 +1,4 @@
+import { fileCountError } from "./upload-rules.js";
 import {
   el,
   row,
@@ -62,7 +63,17 @@ const reset = () => {
   status.replaceChildren();
 };
 function error(e) {
-  status.textContent = tr(e.message || bad);
+  const internal =
+    /Cannot read|is not a function|undefined|Invalid object|Unexpected token|Failed to parse|Expected instance|PDFDocument|WinAnsi cannot encode|^\x60index/.test(
+      e.message,
+    );
+  status.textContent = tr(
+    internal
+      ? image || /WinAnsi/.test(e.message)
+        ? verifyErr
+        : bad
+      : e.message || bad,
+  );
   status.classList.add("warning15");
 }
 const buttons = row(form),
@@ -125,7 +136,13 @@ pick.onchange = async () => {
         " · " +
         tr("This operation needs more memory. Try fewer pages.")
       : "";
-  if (files.length > 10 || files.reduce((s, f) => s + f.size, 0) > max * MB) {
+  if (files.length > 10) {
+    pick.value = "";
+    notice.textContent = "";
+    error(Error(fileCountError(files.length)));
+    return;
+  }
+  if (bytesIn > max * MB) {
     pick.value = "";
     error(Error(large));
     return;

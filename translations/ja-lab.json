@@ -163,7 +163,7 @@
  "Spreadsheet rows use text coordinates and may need correction. Slides are pictures. Complex merged cells and original styling cannot be reconstructed reliably.": "スプレッドシートの行はテキスト座標を使用しており、修正が必要になる場合があります。 スライドは画像です。 複雑な統合セルとオリジナルのスタイリングは、確実に再構築することはできない。",
  "Make a PDF Searchable": "PDF検索可能にする",
  "Recognize scanned pages and add a searchable text layer in your browser.": "スキャンしたページを認識し、ブラウザに検索可能なテキストレイヤーを追加します。",
- "Pages with selectable text are skipped. Check names and numbers. Recognition and text placement are estimates.": "選択可能なテキストを含むページはスキップされます。 名前と数字を確認してください。 認識およびテキストの配置は推定値です。",
+ "Check names and numbers. Recognition and text placement are estimates.": "名前と数字を確認してください。 認識およびテキストの配置は推定値です。",
  "Batch Image Workshop": "バッチイメージワークショップ",
  "Resize, sharpen and convert multiple images and download a ZIP.": "複数の画像をサイズ変更、シャープ化、変換し、ZIPをダウンロードします。",
  "Review each output. Compression can change detail. Saved settings stay on this device and never contain your photos.": "各出力をレビューします。 圧縮は細部まで変更できます。 保存した設定はこのデバイスに保存され、写真が含まれることはありません。"

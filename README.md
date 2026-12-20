@@ -1,4 +1,4 @@
-# Kitlumo 16.0
+# Kitlumo 17.0
 
 80 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of twenty languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
 

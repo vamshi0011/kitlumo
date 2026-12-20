@@ -163,7 +163,7 @@
  "Spreadsheet rows use text coordinates and may need correction. Slides are pictures. Complex merged cells and original styling cannot be reconstructed reliably.": "Las filas de hojas de cálculo utilizan coordenadas de texto y pueden necesitar corrección. Las diapositivas son imágenes. Las células fusionadas complejas y el estilo original no se pueden reconstruir de manera fiable.",
  "Make a PDF Searchable": "Hacer un PDF Buscable",
  "Recognize scanned pages and add a searchable text layer in your browser.": "Reconozca las páginas escaneadas y agregue una capa de texto que se pueda buscar en su navegador.",
- "Pages with selectable text are skipped. Check names and numbers. Recognition and text placement are estimates.": "Se omiten páginas con texto seleccionable. Compruebe los nombres y números. El reconocimiento y la colocación de textos son estimaciones.",
+ "Check names and numbers. Recognition and text placement are estimates.": "Compruebe los nombres y números. El reconocimiento y la colocación de textos son estimaciones.",
  "Batch Image Workshop": "Taller de imagen por lotes",
  "Resize, sharpen and convert multiple images and download a ZIP.": "Cambiar el tamaño, afilar y convertir varias imágenes y descargar un ZIP.",
  "Review each output. Compression can change detail. Saved settings stay on this device and never contain your photos.": "Revisa cada salida. La compresión puede cambiar los detalles. Los ajustes guardados permanecen en este dispositivo y nunca contienen sus fotos."

@@ -163,7 +163,7 @@
  "Spreadsheet rows use text coordinates and may need correction. Slides are pictures. Complex merged cells and original styling cannot be reconstructed reliably.": "تستخدم صفوف جداول البيانات إحداثيات النص وقد تحتاج إلى تصحيح. الشرائح هي صور. لا يمكن إعادة بناء الخلايا المركبة المعقدة والتصفيف الأصلي بشكل موثوق.",
  "Make a PDF Searchable": "جعل PDF قابل للبحث",
  "Recognize scanned pages and add a searchable text layer in your browser.": "تعرف على الصفحات الممسوحة ضوئيًا وأضف طبقة نصية قابلة للبحث في متصفحك.",
- "Pages with selectable text are skipped. Check names and numbers. Recognition and text placement are estimates.": "يتم تخطي الصفحات ذات النص القابل للتحديد. تحقق من الأسماء والأرقام. الاعتراف ووضع النص هي تقديرات.",
+ "Check names and numbers. Recognition and text placement are estimates.": "تحقق من الأسماء والأرقام. الاعتراف ووضع النص هي تقديرات.",
  "Batch Image Workshop": "ورشة عمل صور الدفعة",
  "Resize, sharpen and convert multiple images and download a ZIP.": "تغيير حجم وشحذ وتحويل صور متعددة وتنزيل ZIP.",
  "Review each output. Compression can change detail. Saved settings stay on this device and never contain your photos.": "راجع كل مخرج. الضغط يمكن أن يغير التفاصيل. تبقى الإعدادات المحفوظة على هذا الجهاز ولا تحتوي أبدًا على صورك."

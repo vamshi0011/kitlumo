@@ -1,3 +1,4 @@
+import {checkGuides,appendGuide} from "./tool-guides.js"
 import {lab,labPage,labLabels} from "./lab-pages.js";
 import {additions,renderNine} from './nine-pages.js'
 import {offline,extraLabels} from './offline.js'
@@ -197,9 +198,10 @@ renderNine({page,back,badge,save,all:[...catalog,...studio,...additions]});
 renderStudio({page,save,badge,back,icon});
 publish({ origin, preview, write, pages, brand, icon });
 expand({origin,write,pages,icon})
+checkGuides(pages)
 for(const path of [...pages,"/404.html"]){
  const file=path==="/404.html"?"404.html":path.slice(1)+"index.html"
- const html=readFileSync("dist/"+file,"utf8")
+ const html=appendGuide(path,readFileSync("dist/"+file,"utf8"))
  write(file,html.replace("<footer",'<aside data-ad-slot="after-content" hidden></aside><footer').replace("</head>",labLabels(html)+extraLabels(html.match(/<html lang="(.*?)"/)[1],html.includes("nineForm"))+'<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/extras.css"><script type="module" src="/features.js"></script></head>'))
 }
 write("sw.js",readFileSync("sw.js","utf8").replace("BUILD_ID",process.env.GITHUB_SHA||Date.now().toString()))

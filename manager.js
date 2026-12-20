@@ -1,3 +1,4 @@
+import { uploadRule } from "./upload-rules.js";
 import {
   small,
   el,
@@ -34,56 +35,36 @@ function fixer({ pick, fields, note }) {
   message.placeholder = "PDF must be below 200 KB";
   return {
     async handle(_, { result }) {
-      const s = message.value.toLowerCase(),
-        sizes = [...s.matchAll(/\b(\d+(?:\.\d+)?)\s*(kb|mb)\b/g)],
-        dims = [...s.matchAll(/\b(\d+)\s*(?:px)?\s*[×x]\s*(\d+)\s*(?:px)?/g)];
-      const no = () =>
-        fail("Use a single clear maximum size or width and height.");
-      const kb = sizes.length
-        ? +sizes[0][1] * (sizes[0][2] === "mb" ? 1000 : 1)
-        : 0;
-      const [, w, h] = dims[0] || [];
-      if (
-        sizes.length > 1 ||
-        dims.length > 1 ||
-        (!kb && !w) ||
-        !Number.isInteger(kb) ||
-        /minimum|at least|between|greater than|larger than or equal|\d\s*[-–]\s*\d|\b(cm|mm|inch|inches|kib|mib)\b/.test(
-          s,
-        )
-      )
-        no();
       if (type.value === "none")
         fail("Enter the expected file type and a clear limit.");
-      const isPDF = type.value === "pdf";
-      if (
-        isPDF
-          ? w || kb < 5 || kb > 200000 || /photo|jpg|png|image/.test(s)
-          : !w ||
-            +w < 1 ||
-            +w > 4096 ||
-            +h < 1 ||
-            +h > 4096 ||
-            kb > 5000 ||
-            /pdf/.test(s)
-      )
-        no();
-      const a = el(
-        result,
-        "a",
-        tr("Continue") +
-          " · " +
-          (isPDF ? "PDF" : w + " × " + h + " px · JPG") +
-          (kb ? " · " + kb + " KB" : ""),
-        "go15",
-      );
-      a.href = isPDF
-        ? "../compress-pdf/?kb=" + kb
-        : "../passport-photo/?w=" +
-          w +
-          "&h=" +
-          h +
-          (kb ? "&kb=" + kb : "&dimensions=1");
+      const rule = uploadRule(message.value, type.value);
+      if (!rule) fail("Use a single clear maximum size or width and height.");
+      const { w, h, kb, confirm } = rule,
+        isPDF = type.value === "pdf";
+      const next = () => {
+        const a = el(
+          result,
+          "a",
+          tr("Continue") +
+            " · " +
+            (isPDF ? "PDF" : w + " × " + h + " px · JPG") +
+            (kb ? " · " + kb + " KB" : ""),
+          "go15",
+        );
+        a.href = isPDF
+          ? "../compress-pdf/?kb=" + kb
+          : "../passport-photo/?w=" +
+            w +
+            "&h=" +
+            h +
+            (kb ? "&kb=" + kb : "&dimensions=1");
+      };
+      if (confirm) {
+        button(result, tr("Apply") + " · " + kb + " KB", () => {
+          result.replaceChildren();
+          next();
+        });
+      } else next();
     },
   };
 }

@@ -1,3 +1,4 @@
+import { hasRaster, recognizePage } from "./mixed-ocr.js";
 import { readRows, blocks, wordPages } from "./word-layout.js";
 import {
   small,
@@ -107,7 +108,8 @@ export function office({ fields, id }) {
               .addSlide()
               .addImage({ data, x: (13.333 - w) / 2, y: (7.5 - h) / 2, w, h });
           } else {
-            const cells = readRows((await p.getTextContent()).items),
+            const native = (await p.getTextContent()).items,
+              cells = readRows(native),
               lines = cells.map((row) => row.map((c) => c.text));
             let text = lines.map((row) => row.join("\t")).join("\n");
             if (book) {
@@ -120,7 +122,7 @@ export function office({ fields, id }) {
                 );
               for (const line of lines) sheet.addRow(line);
               sheet.columns?.forEach((col) => (col.width = 28));
-            } else if (!text.trim()) {
+            } else if (!text.trim() || (await hasRaster(p))) {
               if (!worker) {
                 const { createWorker } = (await import("tesseract.js")).default;
                 worker = await createWorker(lang.value, 1, {
@@ -134,29 +136,33 @@ export function office({ fields, id }) {
               }
               signal.throwIfAborted();
               const { c, v } = await render(doc, i, small ? 1550 : 2200);
-              const { data } = await worker.recognize(
-                c,
-                {},
-                { text: true, tsv: true },
-              );
-              text = data.text.trim();
-              el(
-                result,
-                "p",
-                "#" +
-                  i +
-                  " · " +
-                  tr("Recognition confidence") +
-                  " " +
-                  Math.round(data.confidence || 0) +
-                  "% · " +
-                  tr(
-                    text
-                      ? "Review names and numbers."
-                      : "No readable text on this page.",
-                  ),
-              );
-              if (search && text) {
+              const {
+                data,
+                words,
+                text: combined,
+              } = await recognizePage(worker, p, c, native);
+              const scan = data.text.trim();
+              if (scan && search && !words.length) fail(verifyErr);
+              text = combined;
+              if (scan) cells.length = 0;
+              if (scan || !text.trim())
+                el(
+                  result,
+                  "p",
+                  "#" +
+                    i +
+                    " · " +
+                    tr("Recognition confidence") +
+                    " " +
+                    Math.round(data.confidence || 0) +
+                    "% · " +
+                    tr(
+                      scan
+                        ? "Review names and numbers."
+                        : "No readable text on this page.",
+                    ),
+                );
+              if (search && scan) {
                 const page = dest.getPage(i - 1);
                 if (page.getRotation().angle % 360)
                   fail(tr("Rotate") + " · 0°");
@@ -165,11 +171,7 @@ export function office({ fields, id }) {
                 const { x, y, width, height } = page.getCropBox(),
                   sx = width / c.width,
                   sy = height / c.height;
-                for (const line of data.tsv.split("\n")) {
-                  const cols = line.split("\t"),
-                    word = cols[11]?.trim();
-                  if (cols[0] !== "5" || !word) continue;
-                  const [left, top, w, h] = cols.slice(6, 10).map(Number);
+                for (const { word, left, top, w, h } of words) {
                   const size = Math.max(1, h * sy),
                     scale = (w * sx) / font.widthOfTextAtSize(word, size);
                   if (!Number.isFinite(scale) || scale <= 0) continue;

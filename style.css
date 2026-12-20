@@ -1009,3 +1009,18 @@ footer .wrap {
  nav:has(#savedLink.active) #all {display:inline-flex; max-width:110px; overflow-wrap:anywhere}
  nav #savedLink.active {display:none}
 }
+
+.toolGuide {
+  grid-column: 1 / -1;
+  width: min(100%, 76ch);
+  margin: 3rem auto;
+  padding: 1.5rem 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  line-height: 1.75;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.toolGuide h2 {font-size: 1.45rem;line-height: 1.35}
+.toolGuide h3 {font-size: 1.06rem;margin: 1.6rem 0 .4rem;line-height: 1.5}
+.toolGuide p {margin: 0; font-size: 1rem;line-height: 1.75;color: var(--muted)}

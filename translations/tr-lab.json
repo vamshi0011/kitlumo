@@ -163,7 +163,7 @@
  "Spreadsheet rows use text coordinates and may need correction. Slides are pictures. Complex merged cells and original styling cannot be reconstructed reliably.": "Elektronik tablo satırları metin koordinatlarını kullanır ve düzeltmeye ihtiyaç olabilir. Slaytlar resimdir. Karmaşık birleştirilmiş hücreler ve orijinal stil güvenilir bir şekilde yeniden yapılandırılamaz.",
  "Make a PDF Searchable": "PDF'yi Aranabilir hale getirin",
  "Recognize scanned pages and add a searchable text layer in your browser.": "Taranan sayfaları tanıyın ve tarayıcınıza aranabilir bir metin katmanı ekleyin.",
- "Pages with selectable text are skipped. Check names and numbers. Recognition and text placement are estimates.": "Seçilebilir metinli sayfalar atılır. İsimleri ve sayıları kontrol edin. Tanıma ve metin yerleştirme tahminlerdir.",
+ "Check names and numbers. Recognition and text placement are estimates.": "İsimleri ve sayıları kontrol edin. Tanıma ve metin yerleştirme tahminlerdir.",
  "Batch Image Workshop": "Batch Resim Atölyesi",
  "Resize, sharpen and convert multiple images and download a ZIP.": "Birden fazla görüntüyi yeniden düzenleyin, keskinleştirin ve dönüştürün ve bir ZIP indirin.",
  "Review each output. Compression can change detail. Saved settings stay on this device and never contain your photos.": "Her çıkışı gözden geçirin. Sıkıştırma detay değiştirebilir. Kaydedici ayarlar bu cihazda kalır ve asla fotoğraflarınızı içermez."

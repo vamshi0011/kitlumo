@@ -163,7 +163,7 @@
  "Spreadsheet rows use text coordinates and may need correction. Slides are pictures. Complex merged cells and original styling cannot be reconstructed reliably.": "스프레드 시트 행은 텍스트 좌표를 사용하고 수정이 필요할 수 있습니다. 슬라이드는 사진입니다. 복잡한 병합 셀과 원래 스타일링은 안정적으로 재구성 할 수 없습니다.",
  "Make a PDF Searchable": "PDF 검색 가능",
  "Recognize scanned pages and add a searchable text layer in your browser.": "스캔 한 페이지를 인식하고 브라우저에 검색 가능한 텍스트 레이어를 추가하십시오.",
- "Pages with selectable text are skipped. Check names and numbers. Recognition and text placement are estimates.": "선택할 수 있는 텍스트가 있는 페이지가 건너뜁니다. 이름과 번호를 확인합니다. 인식 및 텍스트 배치는 추정치입니다.",
+ "Check names and numbers. Recognition and text placement are estimates.": "이름과 번호를 확인합니다. 인식 및 텍스트 배치는 추정치입니다.",
  "Batch Image Workshop": "배치 이미지 워크샵",
  "Resize, sharpen and convert multiple images and download a ZIP.": "여러 이미지를 크기 조정, 선명하게 및 변환하고 ZIP을 다운로드합니다.",
  "Review each output. Compression can change detail. Saved settings stay on this device and never contain your photos.": "각 출력을 검토합니다. 압축은 세부 사항을 변경할 수 있습니다. 저장된 설정은이 장치에 남아 있으며 사진을 포함하지 않습니다."

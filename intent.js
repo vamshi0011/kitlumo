@@ -1,3 +1,4 @@
+import { hasRaster, recognizePage } from "./mixed-ocr.js";
 import { readRows, blocks, wordPages } from "./word-layout.js";
 import { limits } from "./safety.js";
 const lowMemory = limits().mb === 20;
@@ -236,9 +237,15 @@ async function convert(j, doc, ids) {
     let lines = [],
       parts;
     const items = i === 4 ? [] : (await p.getTextContent()).items;
+    const digits = i === 6 && $("#digits").checked;
+    const mixed =
+      i === 6 &&
+      !digits &&
+      items.some((t) => t.str?.trim()) &&
+      (await hasRaster(p));
     if (
       i === 4 ||
-      (i === 6 && ($("#digits").checked || !items.some((x) => x.str?.trim())))
+      (i === 6 && (mixed || digits || !items.some((t) => t.str?.trim())))
     ) {
       if (i === 6 && !j.ocr) await startOCR();
       const { c } = await draw(
@@ -266,7 +273,11 @@ async function convert(j, doc, ids) {
             ],
           }),
         );
-      } else lines = (await j.ocr.recognize(c)).data.text.split("\n");
+      } else {
+        const { text } = await recognizePage(j.ocr, p, c, mixed ? items : []);
+
+        lines = text.split("\n");
+      }
       c.width = 1;
     } else {
       if (i === 3) parts = blocks(readRows(items));
@@ -317,7 +328,12 @@ async function convert(j, doc, ids) {
     p.cleanup();
   }
   if (i !== 4) {
-    if (j.skipped.length === ids.length) fail(8);
+    if (
+      !pages.some((parts) =>
+        parts.some((part) => part.table || part.line?.trim()),
+      )
+    )
+      fail(8);
     children.push(...(await wordPages(pages)));
   }
   return Packer.toBlob(

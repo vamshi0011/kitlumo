@@ -163,7 +163,7 @@
  "Spreadsheet rows use text coordinates and may need correction. Slides are pictures. Complex merged cells and original styling cannot be reconstructed reliably.": "แถวสเปรดชีตใช้พิกัดข้อความและอาจต้องแก้ไข สไลด์คือรูปภาพ เซลล์ที่ผสานกันที่ซับซ้อนและการจัดแต่งทรงผมดั้งเดิมไม่สามารถสร้างใหม่ได้อย่างน่าเชื่อถือ",
  "Make a PDF Searchable": "ทําให้ค้นหา PDF",
  "Recognize scanned pages and add a searchable text layer in your browser.": "จดจําหน้าเว็บที่สแกนแล้ว และเพิ่มเลเยอร์ข้อความที่ค้นหาได้ในเบราว์เซอร์ของคุณ",
- "Pages with selectable text are skipped. Check names and numbers. Recognition and text placement are estimates.": "หน้าเว็บที่มีข้อความที่เลือกได้จะถูกข้ามไป ตรวจสอบชื่อและหมายเลข การรับรู้และการจัดวางข้อความเป็นการประมาณการ",
+ "Check names and numbers. Recognition and text placement are estimates.": "ตรวจสอบชื่อและหมายเลข การรับรู้และการจัดวางข้อความเป็นการประมาณการ",
  "Batch Image Workshop": "การประชุมเชิงปฏิบัติการภาพแบทช์",
  "Resize, sharpen and convert multiple images and download a ZIP.": "ปรับขนาด ลับคม และแปลงภาพหลายภาพและดาวน์โหลด ZIP",
  "Review each output. Compression can change detail. Saved settings stay on this device and never contain your photos.": "ทบทวนแต่ละเอาต์พุต การบีบอัดสามารถเปลี่ยนรายละเอียดได้ การตั้งค่าที่บันทึกไว้ อยู่บนอุปกรณ์นี้และไม่เคยมีรูปถ่ายของคุณ"

@@ -250,7 +250,12 @@ export function paper(api) {
     async load([f], signal) {
       await guard(f);
       const { PDFDocument } = await import("pdf-lib"),
-        src = await PDFDocument.load(await f.arrayBuffer());
+        src = await PDFDocument.load(await f.arrayBuffer())
+          .then((d) => {
+            d.getPageCount();
+            return d;
+          })
+          .catch(() => fail(bad));
       signal.throwIfAborted();
       if (
         src
