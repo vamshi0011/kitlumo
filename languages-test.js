@@ -1,3 +1,4 @@
+import {lab} from "./lab-pages.js";
 import { server } from "./server.js";
 import c from "@sparticuz/chromium";
 import { chromium } from "playwright-core";
@@ -31,7 +32,7 @@ const all = [
     )
     .map((d) => "/" + d.name + "/"),
 ];
-assert.equal(all.length, 105);
+assert.equal(all.length,105+lab.length);
 server.listen(4185, "127.0.0.1");
 const b = await chromium.launch({
   args: c.args,

@@ -1,3 +1,4 @@
+import {lab} from "./lab-pages.js";
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
 const prefix = "/kitlumo";
@@ -9,7 +10,7 @@ await import("./build.js");
 const pages = readdirSync("dist", { recursive: true }).filter((p) =>
   p.endsWith(".html"),
 );
-assert.equal(pages.length, 2261);
+assert.equal(pages.length, 2261+20*lab.length);
 for (const path of pages) {
   const file = "dist/" + path;
   const html = readFileSync(file, "utf8").replace(

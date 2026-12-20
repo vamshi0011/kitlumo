@@ -1,0 +1,138 @@
+Choose files
+Run
+Retry
+Cancel
+Download
+Original
+Output
+Page
+Pages
+Reopened
+Processing
+Preview
+Check fine print, forms and links.
+Strictly below
+Target KB
+Lossless
+Fast
+High quality
+Balanced
+Strong
+Extreme
+Exact size
+Smart
+Mode
+Allow image pages. Text selection, links, forms and signatures can be lost.
+The target needs a quality change. Allow image pages or increase the limit.
+No smaller lossless copy found. Original retained.
+Cannot reach this target within the quality limit.
+Choose an unlocked, readable PDF.
+Too many pages. Use a shorter range.
+File size exceeds the limit.
+Signed or protected document. Keep the original.
+This output could not be verified.
+This operation needs more memory. Try fewer pages.
+Stop and try a smaller document.
+Editable text
+Image pages
+Custom range
+Selected pages
+Odd pages
+Even pages
+All pages
+Rotate
+Crop margins
+Left
+Top
+Right
+Bottom
+Move up
+Move down
+Remove
+Insert
+Replace
+Possible duplicate
+Possibly blank
+Review
+Separate files
+Preview comparison
+Zoom
+Error message
+Photo
+Check
+Use a single clear maximum size or width and height.
+Continue
+Undo
+Redo
+Highlight
+Note
+Signature
+Picture
+Size
+Colour
+Draw
+Add to page
+Fill fields
+Choose a page
+Reset
+Save settings
+Forget settings
+Load settings
+Saved
+Clear
+Straighten
+Shadow reduction
+Add photo
+Camera
+Next
+Previous
+Language
+Recognition confidence
+Review names and numbers.
+Spreadsheet
+Presentation
+Width
+Height
+Quality
+Keep original dimensions
+Sharpen
+Noise reduction
+Format
+Limit
+No readable text on this page.
+Use fewer files or reduce the resolution.
+Text only. Pictures, headers and table layout are omitted.
+Image based Word. Text is not editable.
+Editable Word
+Same look Word
+Add files
+Compare
+Fit
+Ready
+Select
+Maximum
+Apply
+Keep all original pages
+Automatic
+Enter one page number or a range such as 2-4,7.
+Try the page manager
+Choose a smaller paper size or lower DPI.
+This preview is not a secure redaction.
+Crop
+Start over
+Add text
+Save PDF
+Page order
+Select a tool
+Enable completion notifications
+Download ZIP
+Download all
+Enter the expected file type and a clear limit.
+Mixed document
+Page text
+Inspect the original before submitting.
+Prefer quality
+Choose a workflow
+Estimate
+A visual check is still required.
+Only PNG and JPEG signatures or pictures are supported.

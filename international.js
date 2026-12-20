@@ -1,3 +1,4 @@
+import {lab,labDict} from "./lab-pages.js";
 import { parse, serialize } from "parse5";
 import { readFileSync, mkdirSync } from "node:fs";
 import { languages,codes } from "./search-pages.js";
@@ -93,13 +94,13 @@ export function expand({ pages, origin, write, icon }) {
       ? JSON.parse(read("translations/" + lang + "-studio.json"))
       : {};
     const additions=j?JSON.parse(read("translations/"+lang+"-extra.json")):{}
-    Object.assign(dict, extra, additions);if(j)Object.assign(dict,JSON.parse(read("translations/"+lang+"-global.json")));if(j)for(const [k,v] of Object.entries(JSON.parse(read("translations/"+lang+"-nine.json"))))dict[k]??=v;
+    Object.assign(dict, extra, additions);for(const [k,v] of Object.entries(labDict(lang)))dict[k]??=v;if(j)Object.assign(dict,JSON.parse(read("translations/"+lang+"-global.json")));if(j)for(const [k,v] of Object.entries(JSON.parse(read("translations/"+lang+"-nine.json"))))dict[k]??=v;
     const messages = j
       ? JSON.parse(read("translations/" + lang + "-ui.json"))
       : {};
     Object.assign(messages, extra,additions);
     for (const [k, ...values] of overrides) if (j && values[j-1]) dict[k] = values[j - 1];
-    if (j) dict["100 tools"] =  "100 " + dict.tools;
+    if (j) dict[(100+lab.length)+" tools"] =  (100+lab.length)+" " + dict.tools;
     for (const [i, t] of languages[0].tasks.entries())
       dict[t[0]] = l.tasks[i][0];
     for (const k of [

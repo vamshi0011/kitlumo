@@ -117,7 +117,7 @@ async function archive(list, ext) {
 }
 function append(list, b) {
   list.push(b);
-  if (list.reduce((a, x) => a + x.size, 0) > limit) fail(big);
+  if (list.reduce((a, x) => a + x.size, 0) > (limits().mb===20?25:100)*1000000) fail(big);
 }
 async function recognize(b, lang, progress,digits) {
   const { createWorker } = (await import("tesseract.js")).default;
@@ -382,13 +382,17 @@ export async function processFiles(op, files, a, progress) {
     const d = await openPdf(f);
     try {
       if (op === "compact" && f.size <= a.cap * 1000) return output(f, "pdf");
-      if (d.numPages > (op === "read" ? 60 : op === "compact" ? 8 : 12))
+      if (!["jpg","png"].includes(op)&&d.numPages > (op === "read" ? 300 : op === "compact" ? 24 : 12))
         fail("Page limit exceeded.");
       if (op === "compact")
         return await compress(d, a.cap, PDFDocument, progress);
       let sheet,
         lines = [];
-      for (let n = 1; n <= d.numPages; n++) {
+      const exportImage=["jpg","png"].includes(op)
+      const indices=exportImage?(await import("./lab-core.js")).ranges(a.range||"",d.numPages):Array.from({length:d.numPages},(_,i)=>i)
+      if(exportImage&&indices.length>(limits().mb===20?25:100))fail("Page limit exceeded.")
+      for(const [pos,index] of indices.entries()){
+        const n=index+1
         if (op === "read") {
           const p = await d.getPage(n);
           lines.push(
@@ -398,7 +402,13 @@ export async function processFiles(op, files, a, progress) {
           );
           p.cleanup();
         } else {
-          const { c, v } = await render(d, n, op === "sheet" ? 820 : 1600);
+          let side=op==="sheet"?820:1600
+          if(exportImage){
+           const v=(await d.getPage(n)).getViewport({scale:(+a.dpi||150)/72})
+           try{dimensions(Math.ceil(v.width),Math.ceil(v.height),limits())}catch{fail("dpi")}
+           side=Math.max(v.width,v.height)
+          }
+          const {c,v}=await render(d,n,side);
           if (op === "graypdf") {
             const copy = canvas(c.width, c.height),
               ctx = copy.getContext("2d");
@@ -423,11 +433,11 @@ export async function processFiles(op, files, a, progress) {
           } else
             append(
               list,
-              await encode(c, op === "jpg" ? "image/jpeg" : "image/png"),
+              await encode(c, op === "jpg" ? "image/jpeg" : "image/png",(+a.quality||95)/100),
             );
           c.width = 1;
         }
-        progress((n / d.numPages) * 95);
+        progress(((pos+1)/indices.length)*95);
       }
       if (op === "read") return txt(lines.join("\n\n"));
       return list.length ? archive(list, op) : finish(dest);
@@ -437,7 +447,7 @@ export async function processFiles(op, files, a, progress) {
   }
   const src = await PDFDocument.load(await f.arrayBuffer()),
     ids = src.getPageIndices();
-  if (ids.length > (op === "split" ? 30 : 100)) fail("Page limit exceeded.");
+  if (ids.length > (op === "split" ? 200 : 100)) fail("Page limit exceeded.");
   if (op === "split") {
     for (const i of ids) {
       const d = await PDFDocument.create();

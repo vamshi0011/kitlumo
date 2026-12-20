@@ -1,3 +1,4 @@
+import {lab} from "./lab-pages.js";
 import {languages} from "./search-pages.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -8,7 +9,7 @@ export function auditContent(pages, origin) {
     descriptions = new Set(),
     answers = new Set(),
     counts = [];
-  assert.equal(pages.length, 2260);
+  assert.equal(pages.length, 2260+20*lab.length);
   assert.equal(Object.keys(lessons).length, catalog.length);
   for (const path of pages) {
     const src = readFileSync("dist" + path + "index.html", "utf8");

@@ -1,3 +1,4 @@
+import {lab} from "./lab-pages.js";
 import { server } from "./server.js";
 import c from "@sparticuz/chromium";
 import { chromium } from "playwright-core";
@@ -17,7 +18,7 @@ try {
     if (!r.ok()) console.log(r.status(), r.url());
   });
   await p.goto("/");
-  assert.equal(await p.innerText("#count"), "100 tools");
+  assert.equal(await p.innerText("#count"), (100+lab.length)+" tools");
   await p.click("[data-filter=Exams]");
   assert.equal(await p.locator("article:visible").count(), 14);
   await p.click(".nSummary summary");await p.check("#rememberTools");

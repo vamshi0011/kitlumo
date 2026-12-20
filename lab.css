@@ -1,0 +1,147 @@
+.lab .nWork {
+  box-shadow: var(--shadow);
+  padding: clamp(14px, 3vw, 30px);
+}
+.lab form,
+.lab #results,
+.lab #diagnosis,
+.lab .stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.lab #diagnosis:not(:empty),
+.lab #results:not(:empty) {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.lab .row15 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.lab .row15 > label {
+  flex: 1;
+  min-width: min(140px, 100%);
+}
+.lab .row15 button,
+.lab a[download],
+.lab button,
+.lab a.go15 {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-height: 43px;
+  padding: 10px 15px;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.lab .row15 button[type="submit"],
+.lab a[download],
+.lab a.go15,
+.lab button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--surface);
+  text-decoration: none;
+}
+.lab label.confirm15 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--link);
+  line-height: 1.55;
+}
+.lab input[type="checkbox"] {
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.lab .note15,
+.lab output {
+  background: var(--soft);
+  border-radius: 13px;
+  padding: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+.lab progress {
+  margin: 0;
+}
+.lab .warning15 {
+  color: var(--link);
+  font-weight: 750;
+}
+.lab .pane15 {
+  max-height: 70vh;
+  overflow: auto;
+  position: relative;
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 8px;
+  direction: ltr;
+}
+.lab .pane15 canvas {
+  display: block;
+  margin: auto;
+  max-height: none;
+  max-width: none;
+  border-radius: 0;
+  background: white;
+  box-shadow: 0 2px 8px #0002;
+}
+.lab .tile15 {
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: grid;
+  gap: 6px;
+}
+.lab .tiles15 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr));
+  gap: 10px;
+  max-height: 460px;
+  overflow: auto;
+}
+.lab .tile15 canvas {
+  height: 136px;
+  width: 100%;
+  object-fit: contain;
+}
+.lab .tile15 button {
+  padding: 4px;
+  min-width: 34px;
+}
+.lab .split15 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+.lab summary {
+  cursor: pointer;
+}
+.lab .draw15 {
+  touch-action: none;
+  cursor: crosshair;
+  width: 100%;
+}
+.lab input[type="range"] {
+  padding: 6px 0;
+  accent-color: var(--accent);
+}
+.lab .row15 label:has(input[type="color"]) {
+  max-width: 140px;
+}
+.lab .row15 input[type="color"] {
+  height: 50px;
+}
+.lab .note15:empty {
+  display: none;
+}

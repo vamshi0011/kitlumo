@@ -1,0 +1,167 @@
+import {
+  el,
+  row,
+  input,
+  choice,
+  button,
+  tr,
+  small,
+  MB,
+  large,
+  bad,
+  verifyErr,
+  fail,
+  bytes,
+} from "./lab-core.js";
+import { compression } from "./compress-lab.js";
+const id = document.body.dataset.page,
+  form = document.querySelector("#workbench form"),
+  result = document.querySelector("#results"),
+  status = document.querySelector("#diagnosis");
+const multi = ["pdf-page-manager", "batch-images", "scan-to-pdf"].includes(id);
+const image = ["batch-images", "scan-to-pdf"].includes(id);
+const max = small ? 20 : id === "compress-pdf" ? 110 : image ? 40 : 60;
+const pick = input(form, "Choose files", "file");
+pick.multiple = multi;
+pick.required = true;
+pick.accept = image ? "image/png,image/jpeg,image/webp" : "application/pdf";
+const note = el(
+  form,
+  "small",
+  tr("Limit") + " · " + max + " MB" + (multi ? " · 10" : ""),
+);
+const fields = el(form, "div", "", "stack");
+let sourceJob,
+  job,
+  urls = [],
+  handle,
+  load,
+  cleanup;
+const reset = () => {
+  job?.abort();
+  job = null;
+  for (const url of urls) URL.revokeObjectURL(url);
+  urls = [];
+  result.replaceChildren();
+  status.replaceChildren();
+};
+function error(e) {
+  status.textContent = tr(e.message || bad);
+  status.classList.add("warning15");
+}
+const buttons = row(form),
+  run = el(buttons, "button", "Run"),
+  stop = button(buttons, "Cancel", () => {
+    reset();
+    busy(false);
+  });
+run.type = "submit";
+stop.hidden = true;
+function busy(yes) {
+  run.disabled = yes;
+  stop.hidden = !yes;
+  fields.inert = yes;
+  pick.disabled = yes;
+}
+const api = {
+  id,
+  pick,
+  fields,
+  result,
+  form,
+  run,
+  note,
+  reset,
+  error,
+  buttons,
+};
+async function init() {
+  if (id === "compress-pdf") {
+    const compress = compression(fields);
+    handle = async (files, ctx) => compress(files[0], ctx);
+  } else throw Error("Unsupported");
+}
+form.oninput = (e) => {
+  if (e.target !== pick && !job?.running) reset();
+};
+pick.onchange = async () => {
+  reset();
+  sourceJob?.abort();
+  cleanup?.();
+  run.textContent = tr("Run");
+  run.disabled = false;
+  const files = [...pick.files];
+  if (files.length > 10 || files.reduce((s, f) => s + f.size, 0) > max * MB) {
+    pick.value = "";
+    error(Error(large));
+    return;
+  }
+  if (load && files.length) {
+    const key = (sourceJob = new AbortController());
+    run.disabled = true;
+    try {
+      await load(files, key.signal);
+    } catch (e) {
+      if (sourceJob === key) {
+        pick.value = "";
+        error(e);
+      }
+    } finally {
+      if (sourceJob === key) run.disabled = false;
+    }
+  }
+};
+form.onsubmit = async (e) => {
+  e.preventDefault();
+  const files = [...pick.files];
+  reset();
+  const key = (job = new AbortController());
+  key.running = true;
+  const { signal } = key;
+  busy(true);
+  status.className = "";
+  const bar = el(status, "progress"),
+    msg = el(status, "span");
+  bar.max = 100;
+  bar.setAttribute("aria-label", tr("Processing"));
+  const progress = (n) => {
+    signal.throwIfAborted();
+    bar.value = n;
+    msg.textContent = tr("Processing") + " · " + Math.round(n) + "%";
+  };
+  const download = (blob, name, parent = result) => {
+    signal.throwIfAborted();
+    if (!blob?.size) fail(verifyErr);
+    const a = el(
+      parent,
+      "a",
+      tr("Download") + " · " + name + " · " + bytes(blob.size),
+    );
+    a.download = name;
+    a.href = URL.createObjectURL(blob);
+    urls.push(a.href);
+    return a;
+  };
+  try {
+    progress(0);
+    await handle(files, { ...api, signal, progress, download });
+    if (!signal.aborted) {
+      progress(100);
+      msg.textContent = tr("Ready");
+    }
+  } catch (e) {
+    if (!signal.aborted) {
+      error(e);
+      run.textContent = tr("Retry");
+    }
+  } finally {
+    if (job === key) {
+      key.running = false;
+      busy(false);
+    }
+  }
+};
+run.disabled = true;
+init()
+  .then(() => (run.disabled = false))
+  .catch(error);

@@ -29,14 +29,17 @@ const form = $(".desk"),
   text = $("pre"),
   copy = $("#copyText"),
   l = limits();
+const extra=JSON.parse($("#labText")?.textContent||"{}"),say=k=>extra[k]||k
+const mobile=l.mb===20
+const outputCap=(mobile?25:100)*1000000
 const max =
   kind === "docx"
     ? 5e6
     : op === "encode"
       ? 1e6
-      : Math.min(20, l.mb) * blockBytes;
+      : kind==="pdf"?(mobile?25:100)*1000000:Math.min(20,l.mb)*blockBytes;
 const pages =
-  { split: 30, compact: 8, read: 60, jpg: 12, png: 12, sheet: 12, graypdf: 12 }[
+  { split: mobile?50:200, compact: mobile?8:24, read: mobile?100:300, jpg: mobile?25:100, png: mobile?25:100, sheet: 12, graypdf: 12 }[
     op
   ] || 100;
 $("#cap").textContent =
@@ -53,6 +56,14 @@ let files = [],
   url,
   source;
 
+if(["jpg","png"].includes(op)){
+ const params=form.querySelector(".params")||form
+ function number(k,v,min,max){const label=element("label",k);const x=element("input");Object.assign(x,{type:"number",name:k==="DPI"?"dpi":"quality",value:v,min,max,required:true});label.append(x);params.append(label);return x}
+ number("DPI",150,72,600)
+ if(op==="jpg")number("JPEG %",95,1,100)
+ const q=element("label",say("Custom range"));const x=element("input");x.name="range";x.placeholder="1-3,5";q.append(x);params.append(q)
+}
+if(op==="word")form.before(element("p",say("Text only. Pictures, headers and table layout are omitted.")))
 const profile = form.elements.profile;
 const originalReport = element("div"),
   outputReport = element("div"),
@@ -161,7 +172,7 @@ function crop() {
   preview(after, c);
 }
 function problem(e) {
-  const key = e.message;
+  const key = e.message;if(key==="dpi"){state.textContent=say("Choose a smaller paper size or lower DPI.");return}
   state.textContent = t(
     /^(Choose a valid|The result|Image dimensions|No readable|Use a DOCX|Page limit|This size|Select a supported)/.test(
       key,
@@ -197,7 +208,7 @@ async function select(arr) {
       if (kind === "docx") {
         if (!/\.docx$/i.test(f.name)) fail(invalid);
       } else
-        await inspect([f], kind === "pdf" ? "PDF" : "Images", l).catch(() =>
+        await inspect([f], kind === "pdf" ? "PDF" : "Images", {...l,mb:max/blockBytes}).catch(() =>
           fail(invalid),
         );
     }
@@ -219,7 +230,7 @@ async function select(arr) {
       let loading = false;
       try {
         if (stamp !== version) return;
-        if (d.numPages > pages) fail("Page limit exceeded.");
+        if (d.numPages > pages && !(["jpg","png"].includes(op)&&d.numPages<=1000)) fail("Page limit exceeded.");
         const { c } = await render(d, 1, 560);
         if (stamp !== version) return;
         preview(before, c);
@@ -339,7 +350,7 @@ form.onsubmit = async (e) => {
     const result = await processFiles(getMode(), files, a, progress);
     if (stamp !== version) return;
     const { blob, ext } = result;
-    if (blob.size > l.mb * blockBytes)
+    if (blob.size > (kind==="pdf"?outputCap:l.mb*blockBytes))
       fail("The result is too large for this device.");
     let valid = false;
     if (blob.type.startsWith("image/")) {

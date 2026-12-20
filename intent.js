@@ -1,6 +1,7 @@
 import {limits} from "./safety.js"
 const lowMemory=limits().mb===20
 import { fileSize, pdfTaskCap } from "./sizes.js";
+const extra=JSON.parse(document.querySelector("#labText")?.textContent||"{}"),say=k=>extra[k]||k
 const asset = (path) => new URL(path, import.meta.url).href;
 const $ = (s) => document.querySelector(s),
   form = $("form"),
@@ -12,6 +13,11 @@ const $ = (s) => document.querySelector(s),
   dl = $("#download"),
   stop = $("#stop"),
   btn = $("[type=submit]");
+const inputCap=(lowMemory?20:i<2?40:100)*1000000
+const pageCap=(lowMemory?[10,10,250,60,15,60,5,12]:[24,24,1000,250,50,250,15,40])[i]
+const label=form.querySelector("small")
+label.textContent=(i===2?"2–10 PDF · ":"")+fileSize(inputCap)+" · "+w[19]+" ≤ "+pageCap
+if(i===4||i===0||i===1){const info=document.createElement("p");info.textContent=say(i===4?"Image based Word. Text is not editable.":"Check fine print, forms and links.");form.before(info)}
 let files = [],
   link,
   job;
@@ -78,10 +84,10 @@ form.onchange = () => {
   reset();
   if ($("#number")) $("#number").hidden = $("#range").value === "all";
   files = [...pick.files];
-  if (files.length > 10 || files.reduce((s, x) => s + x.size, 0) > pdfTaskCap) {
+  if (files.length > 10 || files.reduce((s, x) => s + x.size, 0) > inputCap) {
     files = [];
     pick.value = "";
-    out.textContent = w[7];
+    out.textContent = say("File size exceeds the limit.")+" · "+fileSize(inputCap);
   }
   show();
 };
@@ -105,46 +111,27 @@ async function compress(j, doc, cap) {
   const { PDFDocument } = await import("pdf-lib");
   const original = files[0];
   if (original.size < cap) return original;
-  const images = [];
-  for (let n = 1; n <= doc.numPages; n++) {
-    check(j);
-    out.textContent = w[20] + " " + n + " / " + doc.numPages;meter.value=90*(n-1)/doc.numPages;
-    const p = await doc.getPage(n);
-    images.push(await draw(p, lowMemory?960:doc.numPages > 3 ? 1100 : 1450, j));
-    p.cleanup();
+  const trials=[[lowMemory?1250:1650,.88],[1250,.67],[1020,.49],[850,.35],[650,.23]]
+ for(const [round,[side,q]] of trials.entries()){
+  const dest=await PDFDocument.create()
+  let complete=true,total=0
+  for(let n=1;n<=doc.numPages;n++){
+   check(j);meter.value=(round+(n-1)/doc.numPages)*20
+   out.textContent=w[20]+" "+n+" / "+doc.numPages
+   const p=await doc.getPage(n)
+   const {c,v}=await draw(p,side,j)
+   const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",q))
+   c.width=1;p.cleanup();check(j)
+   total+=blob.size
+   if(total>=cap){complete=false;break}
+   dest.addPage([v.width,v.height]).drawImage(await dest.embedJpg(await blob.arrayBuffer()),{width:v.width,height:v.height})
   }
-  try {
-    for (const [ratio, q] of [
-      [1, 0.84],
-      [1, 0.57],
-      [0.85, 0.42],
-      [0.72, 0.32],
-      [0.59, 0.24],
-    ]) {
-      check(j);
-      const dest = await PDFDocument.create();
-      for (const { v, c } of images) {
-        const temp = document.createElement("canvas");
-        temp.width = Math.max(1, c.width * ratio);
-        temp.height = Math.max(1, c.height * ratio);
-        temp.getContext("2d").drawImage(c, 0, 0, temp.width, temp.height);
-        const blob = await new Promise((r) => temp.toBlob(r, "image/jpeg", q));
-        temp.width = 1;
-        check(j);
-        const page = dest.addPage([v.width, v.height]);
-        page.drawImage(await dest.embedJpg(await blob.arrayBuffer()), {
-          width: v.width,
-          height: v.height,
-        });
-      }
-      const data = await dest.save();
-      if (data.length < cap)
-        return new Blob([data], { type: "application/pdf" });
-    }
-    fail(9);
-  } finally {
-    images.forEach((x) => (x.c.width = 1));
+  if(complete){
+   const data=await dest.save()
+   if(data.length<cap){if((await PDFDocument.load(data)).getPageCount()!==doc.numPages)fail(7);return new Blob([data],{type:"application/pdf"})}
   }
+ }
+ fail(9)
 }
 async function convert(j, doc, ids) {
   const { Document, Paragraph, ImageRun, Packer, TextRun, Tab } =
@@ -269,7 +256,7 @@ async function run(j) {
     for (const f of files) {
       check(j);
       const input = await PDFDocument.load(await f.arrayBuffer());
-      if (input.getPageCount() + d.getPageCount() > max) fail(7);
+      if (input.getPageCount() + d.getPageCount() > pageCap) fail(23);
       for (const p of await d.copyPages(input, input.getPageIndices()))
         d.addPage(p);
     }
@@ -293,8 +280,8 @@ async function run(j) {
   check(j);
   const single = $("#range")?.value === "one";
   if (doc.isPureXfa) fail(7);
-  if (!doc.numPages || doc.numPages > 250 || (!single && doc.numPages > max))
-    fail(7);
+  if (!doc.numPages || doc.numPages > 1000 || (!single && doc.numPages > pageCap))
+    fail(23);
   if (i < 2) return compress(j, doc, i === 0 ? 100000 : 200000);
   const ids = single
     ? [+$("#page").value]
@@ -318,7 +305,7 @@ form.onsubmit = async (e) => {
       reset();
       out.textContent = w[15];
     }
-  }, 120000);
+  }, 360000);
   try {
     const result = await run(j);
     check(j);
@@ -334,7 +321,7 @@ form.onsubmit = async (e) => {
     dl.hidden = false;
     out.textContent = fileSize(result.size);
   } catch (err) {
-    if (!j.cancelled) out.textContent = w[err.reason || 7];
+    if (!j.cancelled) out.textContent = err.reason===23?say("Too many pages. Use a shorter range.")+" · "+pageCap:w[err.reason || 7];
   } finally {
     clearTimeout(timer);if(job===j)meter.hidden=true;
     if (job === j) {

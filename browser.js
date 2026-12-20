@@ -1,3 +1,4 @@
+import {lab} from "./lab-pages.js";
 import { studio } from "./studio-pages.js";
 import { server } from "./server.js";
 import c from "@sparticuz/chromium";
@@ -59,7 +60,7 @@ try {
   await p.click("[data-filter=PDF]");
   assert.equal(
     await p.locator("article:visible").count(),
-    6 + studio.filter((t) => t.group === "PDF").length,
+    6 + lab.filter(t=>t.group==="PDF").length + studio.filter((t) => t.group === "PDF").length,
   );
   await p.click("[data-save=merge-pdf]");
   await p.click("#savedLink");
