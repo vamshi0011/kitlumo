@@ -1,3 +1,4 @@
+import { blockBytes, fileSize, limitLabel } from "./sizes.js";
 import { t, status, failure } from "./messages.js";
 import { inspect, limits } from "./safety.js";
 const $ = (s) => document.querySelector(s);
@@ -79,8 +80,7 @@ function setup(tool) {
         " " +
         ext.toUpperCase() +
         " · " +
-        (blob.size / 1000).toFixed(1) +
-        " KB";
+        fileSize(blob.size);
       if (ext !== "pdf") {
         img.src = url;
         img.hidden = false;
@@ -190,7 +190,7 @@ function setup(tool) {
       name.textContent = (multi ? i + 1 + ". " : "") + f.name;
       name.title = f.name;
       const detail = document.createElement("small");
-      detail.textContent = (f.size / 1048576).toFixed(2) + " MiB";
+      detail.textContent = fileSize(f.size);
       name.append(detail);
       row.append(name);
       for (const step of multi ? [-1, 1, 0] : [0]) {
@@ -239,8 +239,7 @@ function setup(tool) {
             : multi
               ? files.length +
                 " PDFs · " +
-                (bytes / 1048576).toFixed(2) +
-                " MiB"
+                fileSize(bytes)
               : "",
           multi && files.length < 2 ? "Add another PDF to merge." : warning,
         ]
@@ -264,8 +263,8 @@ function setup(tool) {
   }
   if (picker) {
     $("#limits").textContent =
-      l.mb +
-      " MiB · " +
+      limitLabel(l.mb * blockBytes) +
+      " · " +
       (pics
         ? "JPEG, PNG, WebP · " + l.mp + " MP"
         : (multi ? l.files + " " + t("files") + " · " : "") +

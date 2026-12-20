@@ -1,3 +1,4 @@
+import { fileSize, pdfTaskCap } from "./sizes.js";
 const asset = path => new URL(path, import.meta.url).href;
 const $ = (s) => document.querySelector(s),
   form = $("form"),
@@ -48,7 +49,7 @@ function show() {
   files.forEach((f, j) => {
     let row = document.createElement("div"),
       span = document.createElement("span");
-    span.textContent = f.name + " · " + Math.ceil(f.size / 1000) + " KB";
+    span.textContent = f.name + " · " + fileSize(f.size);
     row.append(span);
     if (i === 2)
       for (const s of [-1, 1]) {
@@ -73,7 +74,7 @@ form.onchange = () => {
   files = [...pick.files];
   if (
     files.length > 10 ||
-    files.reduce((s, x) => s + x.size, 0) > 15 * 1024 ** 2
+    files.reduce((s, x) => s + x.size, 0) > pdfTaskCap
   ) {
     files = [];
     pick.value = "";
@@ -322,7 +323,7 @@ form.onsubmit = async (e) => {
     dl.download = "kitlumo-" + location.pathname.split("/").filter(Boolean).at(-1) + "." + ext;
     dl.textContent = w[4] + " · " + ext.toUpperCase();
     dl.hidden = false;
-    out.textContent = result.size + " B";
+    out.textContent = fileSize(result.size);
   } catch (err) {
     if (!j.cancelled) out.textContent = w[err.reason || 7];
   } finally {

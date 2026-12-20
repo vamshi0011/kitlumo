@@ -53,18 +53,20 @@ Editorial length checks are project-specific and do not predict ad approval or s
 
 ## Version 4 device safeguards
 
+Displayed MB limits are approximate. The exact caps are 20,971,520 and 41,943,040 bytes for the core tools and 15,728,640 bytes for the specialized PDF tools. One KB is 1,000 bytes and one MB is 1,000,000 bytes.
+
 The conservative profile applies when a mobile platform is detected, the browser reports at most 4 GB of device memory, or the device reports multitouch. These hints are imperfect. The profile is independent of screen width.
 
 | Rule | Conservative | Standard |
 | --- | --- | --- |
-| Combined input cap | 20 MiB | 40 MiB |
-| Warning at | 10 MiB | 25 MiB |
+| Combined input cap | 20.97 MB | 41.94 MB |
+| Warning at | 10.49 MB | 26.21 MB |
 | Merge queue | 10 files | 25 files |
 | Pages per source and combined output | 250 | 1,000 |
 | Image limit | 12 MP | 32 MP |
 | Longest side | 8,192 px | 16,384 px |
 
-Selection checks use the first 1,024 bytes of a PDF and up to 512 KiB of an image. Images whose headers do not establish dimensions are refused. Very large JPEG metadata may cause a valid file to be refused. PDF page counts can only be checked after parsing. Resource use can still exceed available memory. Workers are terminated on cancellation, reset, completion, navigation or a 45 second timeout. Temporary object URLs are released on changes or reset. Browser garbage collection determines when memory is reclaimed.
+Selection checks use the first 1,024 bytes of a PDF and up to 524.288 KB of an image. Images whose headers do not establish dimensions are refused. Very large JPEG metadata may cause a valid file to be refused. PDF page counts can only be checked after parsing. Resource use can still exceed available memory. Workers are terminated on cancellation, reset, completion, navigation or a 45 second timeout. Temporary object URLs are released on changes or reset. Browser garbage collection determines when memory is reclaimed.
 
 JPEG target mode searches quality settings without rescaling. It only offers a result if the actual encoded byte length fits the requested decimal limit. Resize the original if even the lowest quality exceeds that size.
 
@@ -76,7 +78,7 @@ The 8 new tasks in six languages are linked from the homepage PDF section and ha
 
 For indexable production metadata, build with the public SITE_URL. Each localized URL then has a canonical pointing to itself, six reciprocal language links and an English x-default. The host-independent upload ZIP provides ordinary in-page language links until rebuilt for its final host. Verify the production sitemap contains 240 pages. See https://developers.google.com/search/docs/specialty/international/localized-versions for the format. Check real impressions by URL and country after launch. No keyword traffic, ranking or government upload requirement has been verified.
 
-New tasks accept up to 15 MiB combined, with up to 10 PDFs for merging and 250 pages total. The compression tools accept up to six pages. They pass through inputs below the selected threshold and rasterize larger pages to a new PDF. This can discard links, accessibility tags, interactive elements, attachments and digital signatures. Inspect the entire result before use. Prefer the signed original. These tools do not certify application eligibility.
+New tasks accept up to 15.73 MB combined, with up to 10 PDFs for merging and 250 pages total. The compression tools accept up to six pages. They pass through inputs below the selected threshold and rasterize larger pages to a new PDF. This can discard links, accessibility tags, interactive elements, attachments and digital signatures. Inspect the entire result before use. Prefer the signed original. These tools do not certify application eligibility.
 
 DOCX export uses a text layer for editable outputs, tab stops for widely spaced marksheet columns, or a picture per page in layout mode. Plain text and marksheet modes process up to 20 pages, layout up to six, mobile up to five and OCR up to three. Choose a single source page for longer files up to 250 pages. Word files are working copies. OCR and document order can be incorrect.
 

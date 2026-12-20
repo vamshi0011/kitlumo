@@ -50,7 +50,8 @@ export function status(msg) {
 export function failure(msg) {
   if (!Object.keys(dict).length || Object.hasOwn(dict, msg)) return t(msg);
   const numbers = (msg.match(/\d+(?:\.\d+)?/g) || []).join(" – ");
-  if (/files|pages|MiB|MP/.test(msg))
+  if (msg.includes(" MB")) return t("Check the file limits.") + " ≈ " + numbers + " MB";
+  if (/files|pages|MP/.test(msg))
     return t("Check the file limits.") + " " + numbers;
   return (
     t("Please check your input.") +

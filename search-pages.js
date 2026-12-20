@@ -1,3 +1,4 @@
+import { pdfTaskCap, limitLabel } from "./sizes.js";
 import { readFileSync, copyFileSync, mkdirSync, cpSync } from "node:fs";
 export const languages = readFileSync("locales.txt", "utf8")
   .trim()
@@ -95,7 +96,7 @@ export function publish({ origin, preview, write, pages, brand, icon }) {
 <main class="wrap"><div class="langs">${langs}</div><div class="format">PDF → ${ext} ${i === 6 ? " · OCR" : ""}${i === 0 ? " · 100 KB" : i === 1 ? " · 200 KB" : ""}</div>
 <h1>${title}</h1><p class="lead">${desc}</p><div class="work">
 <section class="panel studio"><form data-i="${i}" data-max="${max}" data-words='${words}'>
-<label class="zone"><input id="pick" type="file" accept="application/pdf,.pdf" ${i === 2 ? "multiple" : ""} required><span class="upload">${icon("Files", 32)}</span><span class="pick">${w[2]}</span><small>${i === 2 ? "2–10 PDF · " : ""}≤ 15 MiB · ${w[19]} ≤ ${max}</small></label>
+<label class="zone"><input id="pick" type="file" accept="application/pdf,.pdf" ${i === 2 ? "multiple" : ""} required><span class="upload">${icon("Files", 32)}</span><span class="pick">${w[2]}</span><small>${i === 2 ? "2–10 PDF · " : ""}${limitLabel(pdfTaskCap)} · ${w[19]} ≤ ${max}</small></label>
 <div id="queue"></div>
 ${i >= 3 ? `<label>${w[20]}<select id="range"><option value="all">${w[21]}</option><option value="one" ${i === 7 ? "selected" : ""}>${w[22]}</option></select></label><label ${i === 7 ? "" : "hidden"} id="number">${w[20]}<input id="page" type="number" min="1" max="250" value="1"></label>` : ""}
 ${i === 6 ? `<label>${w[12]}<select id="language">${languages.map((v, j) => `<option value="${codes[j]}" ${v === l ? "selected" : ""}>${v.words[1]}</option>`).join("")}</select></label>` : ""}

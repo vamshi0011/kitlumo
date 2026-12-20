@@ -1,3 +1,4 @@
+import { fileSize, limitLabel, pdfTaskCap } from "./sizes.js";
 import { server } from "./server.js";
 import { inspect, limits } from "./safety.js";
 import c from "@sparticuz/chromium";
@@ -5,6 +6,12 @@ import { chromium } from "playwright-core";
 import { PNG } from "pngjs";
 import assert from "node:assert/strict";
 import { statSync } from "node:fs";
+assert.equal(fileSize(100000), "100 KB");
+assert.equal(fileSize(100001), "100.001 KB");
+assert.equal(fileSize(199680), "199.68 KB");
+assert.equal(fileSize(1000000), "1.00 MB");
+assert.equal(limitLabel(pdfTaskCap), "≈ 15.73 MB");
+assert.equal(limitLabel(40 * 2 ** 20), "≈ 41.94 MB");
 const low = limits({ deviceMemory: 4 }),
   large = limits({ deviceMemory: 8 }),
   M = 2 ** 20;
@@ -12,6 +19,7 @@ assert.equal(low.mb, 20);
 assert.equal(large.mb, 40);
 const pdf = (size) => ({ size, slice: () => new Blob(["%PDF-"]) });
 for (const l of [low, large]) {
+  assert.equal((await inspect([pdf(l.mb * M)], "PDF", l)).bytes,l.mb * M);
   await assert.rejects(inspect([pdf(l.mb * M + 1)], "PDF", l), /limit/);
   await assert.rejects(
     inspect(Array(l.files + 1).fill(pdf(10)), "PDF", l),
@@ -49,7 +57,7 @@ try {
     Object.defineProperty(navigator, "deviceMemory", { get: () => 4 }),
   );
   await p.goto("/compress-image/");
-  assert.match(await p.innerText("#limits"), /20 MiB/);
+  assert.match(await p.innerText("#limits"), /20\.97 MB/);
   let starts = 0;
   p.on("worker", () => starts++);
   const pick = (buffer) =>
@@ -106,7 +114,7 @@ try {
     buffer: Buffer.alloc(21 * M),
   });
   await p.waitForSelector("#result.error");
-  assert.match(await p.innerText("pre"), /20 MiB/);
+  assert.match(await p.innerText("pre"), /20\.97 MB/);
   for (let n of [1, 2])
     await p.setInputFiles("#f0", {
       name: "mock" + n + ".pdf",

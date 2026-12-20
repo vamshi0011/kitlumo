@@ -1,3 +1,4 @@
+import { fileSize } from "./sizes.js";
 import { limits, inspect, dimensions } from "./safety.js";
 const stage = (stage) => postMessage({ stage });
 import { check, pages, validate, run } from "./engine.js";
@@ -111,8 +112,8 @@ self.onmessage = async ({ data: { tool, args, files, compact, target } }) => {
           " × " +
           h +
           " px · " +
-          (files[0].size / 1000).toFixed(1) +
-          " KB original" +
+          fileSize(files[0].size) +
+          " original" +
           (blob.size >= files[0].size
             ? " · No size reduction"
             : " · " +

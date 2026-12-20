@@ -65,7 +65,7 @@ export const guides = [
       ],
       [
         "Measure the actual upload",
-        "Open that resized PNG in Compress Image and start at quality 75. Check the output size and inspect the preview at the size where a reviewer would read it. For a strict limit of 200,000 bytes, 195 KiB is 199,680 bytes and leaves very little room. Use file properties to check the exact count. If it is too large, change quality with the same intermediate file selected. Keep the sharpest result that passes all three checks.",
+        "Open that resized PNG in Compress Image and start at quality 75. Check the output size and inspect the preview at the size where a reviewer would read it. For a strict limit of 200,000 bytes, 199.68 KB is 199,680 bytes and leaves very little room. Use file properties to check the exact count. If it is too large, change quality with the same intermediate file selected. Keep the sharpest result that passes all three checks.",
       ],
     ],
   ],

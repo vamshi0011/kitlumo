@@ -1,5 +1,6 @@
+import { blockBytes, limitLabel } from "./sizes.js";
 // Read only format headers, never a full bitmap during selection.
-const MB = 1024 ** 2;
+
 export function limits(env = navigator) {
   const small =
     (env.deviceMemory && env.deviceMemory <= 4) ||
@@ -70,12 +71,12 @@ export async function inspect(files, group, l = limits()) {
         ".",
     );
   const bytes = files.reduce((n, f) => n + f.size, 0);
-  if (bytes > l.mb * MB)
+  if (bytes > l.mb * blockBytes)
     throw Error(
-      "Over the " + l.mb + " MiB limit for this device. Choose smaller files.",
+      "File limit exceeded. Device limit " + limitLabel(l.mb * blockBytes) + ". Choose smaller files.",
     );
   const warning =
-    bytes >= l.warn * MB
+    bytes >= l.warn * blockBytes
       ? "Large selection. Close unused tabs or choose smaller files if memory is limited."
       : "";
   if (group === "Images") {
