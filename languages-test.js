@@ -31,7 +31,7 @@ const all = [
     )
     .map((d) => "/" + d.name + "/"),
 ];
-assert.equal(all.length, 76);
+assert.equal(all.length, 80);
 server.listen(4185, "127.0.0.1");
 const b = await chromium.launch({
   args: c.args,
@@ -57,7 +57,7 @@ try {
         document.documentElement.scrollWidth,
       ]);
       assert.equal(stats[0], lang);
-      assert.equal(stats[1], 6);
+      assert.equal(stats[1], 10);
       if (stats[3] > 360) errors.push([lang, path, stats[3]]);
       const t = catalog.find((t) => path === "/" + t.id + "/");
       if (!t) continue;

@@ -97,11 +97,11 @@ try {
     console.log("Verified", i, out.length);
   }
   for (const path of paths)
-    for (const lang of ["en", "es", "pt", "fr", "de", "hi"]) {
+    for (const lang of ["en", "es", "pt", "fr", "de", "hi","te","ta","ar","id"]) {
       const res = await p.goto(path.replace("/en/", "/" + lang + "/"));
       assert.equal(res.status(), 200);
       assert.equal(await p.locator("html").getAttribute("lang"), lang);
-      assert.equal(await p.locator(".langs a").count(), 6);
+      assert.equal(await p.locator(".langs a").count(), 10);
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -109,7 +109,7 @@ try {
         p.url(),
       );
     }
-  console.log("All 48 localized pages passed");
+  console.log("All 80 localized pages passed");
 } finally {
   await b.close();
   server.close();

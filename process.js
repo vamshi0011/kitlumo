@@ -21,8 +21,8 @@ export function canvas(w, h, white = false) {
   }
   return c;
 }
-export function paint(c, img, crop = false, x = 50, y = 50) {
-  const scale = (crop ? Math.max : Math.min)(
+export function paint(c, img, crop = false, x = 50, y = 50, zoom = 100) {
+  const scale = zoom / 100 * (crop ? Math.max : Math.min)(
     c.width / img.width,
     c.height / img.height,
   );
@@ -113,10 +113,7 @@ async function archive(list, ext) {
   for (let [i, b] of list.entries())
     files["kitlumo-" + String(i + 1).padStart(3, "0") + "." + ext] =
       new Uint8Array(await b.arrayBuffer());
-  return output(
-    new Blob([zipSync(files, { level: 0 })], { type: "application/zip" }),
-    "zip",
-  );
+  return {...output(new Blob([zipSync(files,{level:0})],{type:'application/zip'}),'zip'),entries:list,partExt:ext};
 }
 function append(list, b) {
   list.push(b);
@@ -152,7 +149,7 @@ async function image(op, f, a, progress) {
     return txt("data:image/" + mime + ";base64," + btoa(s));
   }
   if (op === "ocr") return recognize(f, a.lang, progress);
-  const b = await bitmap(f);
+  const b = a.bitmap || await bitmap(f);
   try {
     const { width: w, height: h } = b;
     if (op === "info") {
@@ -175,7 +172,7 @@ async function image(op, f, a, progress) {
     }
     if (op === "photo" || op === "fit") {
       const c = canvas(+a.width, +a.height, true);
-      paint(c, b, op === "photo", +a.x || 0, +a.y || 0);
+      paint(c, b, op === "photo", +a.x || 0, +a.y || 0,+a.zoom||100);
       return output(await jpg(c, a.cap, false), "jpg");
     }
     const turn = op === "turn" && +a.angle !== 180,
@@ -225,7 +222,7 @@ async function image(op, f, a, progress) {
     if (op === "webp") return output(await encode(c, "image/webp"), "webp");
     return output(await encode(c), "png");
   } finally {
-    b.close();
+    if(!a.bitmap)b.close();
   }
 }
 async function pdfImage(d, c, w = 595, h = 842) {
@@ -458,7 +455,16 @@ export async function processFiles(op, files, a, progress) {
             .map((s) => (/^\s*\d+\s*$/.test(s) ? Number(s) - 1 : -1));
     if (seq.length > 100 || seq.some((i) => i < 0 || i >= ids.length))
       fail("Choose a valid page order.");
-    for (const p of await dest.copyPages(src, seq)) dest.addPage(p);
+    if(seq.length>ids.length&&f.size*seq.length/ids.length>limit)fail(big)
+    const unique=[...new Set(seq)]
+    const copies=await dest.copyPages(src,unique)
+    const pool=new Map(unique.map((id,i)=>[id,copies[i]]))
+    const seen=new Set()
+    for(const id of seq){
+      const page=pool.get(id)
+      dest.addPage(seen.has(id)?(await dest.copyPages(src,[id]))[0]:page)
+      seen.add(id)
+    }
     return finish(dest);
   }
   const font = await src.embedFont("Helvetica");

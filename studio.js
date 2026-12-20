@@ -1,3 +1,5 @@
+import { profiles, report } from "./exams.js";
+import { edits, viewer, sorter, element } from "./editor.js";
 import { t } from "./messages.js";
 import { limits, inspect } from "./safety.js";
 import { blockBytes, fileSize, limitLabel } from "./sizes.js";
@@ -50,9 +52,80 @@ let files = [],
   version = 0,
   url,
   source;
-const fields = () => Object.fromEntries(new FormData(form));
+
+const profile = form.elements.profile;
+const originalReport = element("div"),
+  outputReport = element("div"),
+  parts = element("div", "", "parts");
+queue.after(originalReport);
+state.after(outputReport);
+dl.parentElement.after(parts);
+const partURLs = [];
+const key = () =>
+  profile?.value || document.body.dataset.page.replace(/-resizer$/, "");
+const getMode = () => (op === "check" ? profiles[key()][4] : op);
+const fields = () => {
+  const values = Object.fromEntries(new FormData(form));
+  if (profile) {
+    const [width, height, low, cap] = profiles[key()];
+    Object.assign(values, { width, height, cap });
+  }
+  return values;
+};
+viewer($(".canvases"), before, after);
+const history = edits(form, () => refresh());
+const order =
+  op === "order"
+    ? sorter(form.elements.order, queue, () => {
+        history.record();
+        refresh();
+      })
+    : null;
+function updateProfile() {
+  if (!profile) return;
+  const [w, h, low, cap, mode, policy] = profiles[key()];
+  for (const a of document.querySelectorAll("[data-source]"))
+    a.hidden = !key().startsWith(a.dataset.source);
+  for (const id of ["zoom", "x", "y"])
+    form.elements[id].closest("label").hidden = mode === "fit";
+  go.textContent = t(
+    policy === "live" ? "Practice only" : "Auto fix and download",
+  );
+  $("#rules").querySelector("p")?.remove();
+  $("#rules").append(
+    element(
+      "p",
+      policy === "live"
+        ? t(
+            "Live photo required. Use the official portal camera for this step.",
+          )
+        : w + " × " + h + " px · JPEG · " + low + "–" + cap + " KB",
+    ),
+  );
+}
+updateProfile();
+async function checks() {
+  if (!source || !profiles[key()]) return;
+  const node = element("div"),
+    start = version;
+  await report(node, key(), files[0], source.width, source.height);
+  if (start === version) originalReport.replaceChildren(node);
+}
+function refresh() {
+  updateProfile();
+  if (!files.length) return;
+  clear();
+  crop();
+  order?.redraw();
+  checks();
+}
+
 function clear() {
   version++;
+  for (const url of partURLs.splice(0)) URL.revokeObjectURL(url);
+  parts.replaceChildren();
+  outputReport.replaceChildren();
+  after.width = 1;
   if (url) URL.revokeObjectURL(url);
   url = null;
   dl.hidden =
@@ -68,7 +141,7 @@ function clear() {
   go.disabled = !files.length;
 }
 function crop() {
-  if (!source || !["photo", "fit"].includes(op) || !form.checkValidity())
+  if (!source || !["photo", "fit"].includes(getMode()) || !form.checkValidity())
     return;
   const a = fields(),
     scale = Math.min(1, 560 / Math.max(a.width, a.height));
@@ -77,7 +150,14 @@ function crop() {
     Math.max(1, Math.round(a.height * scale)),
     true,
   );
-  paint(c, source, op === "photo", +a.x, +a.y);
+  paint(
+    c,
+    source,
+    getMode() === "photo",
+    +a.x || 0,
+    +a.y || 0,
+    getMode() === "photo" ? +a.zoom || 100 : 100,
+  );
   preview(after, c);
 }
 function problem(e) {
@@ -94,6 +174,9 @@ async function select(arr) {
   files = [];
   clear();
   queue.replaceChildren();
+  originalReport.replaceChildren();
+  order?.clear();
+  before.width = 1;
   before.parentElement.hidden = true;
   source?.close();
   source = null;
@@ -125,11 +208,15 @@ async function select(arr) {
         b.close();
         return;
       }
-      if(op==="ai"&&Math.max(b.width,b.height)>256){b.close();fail("Image dimensions exceed the limit.")}
+      if (op === "ai" && Math.max(b.width, b.height) > 256) {
+        b.close();
+        fail("Image dimensions exceed the limit.");
+      }
       source = b;
       preview(before, b);
     } else if (kind === "pdf") {
       const d = await openPdf(arr[0]);
+      let loading = false;
       try {
         if (stamp !== version) return;
         if (d.numPages > pages) fail("Page limit exceeded.");
@@ -141,12 +228,22 @@ async function select(arr) {
             { length: d.numPages },
             (_, i) => i + 1,
           ).join(",");
+        if (order) {
+          loading = true;
+          const current = arr[0];
+          order
+            .load(d, () => files[0] === current || stamp === version)
+            .catch(() => {})
+            .finally(() => d.destroy());
+        }
       } finally {
-        await d.destroy();
+        if (!loading) await d.destroy();
       }
     }
     if (stamp !== version) return;
     files = arr;
+    history.reset?.();
+    checks();
     go.disabled = false;
     files.forEach((f, i) => {
       const row = document.createElement("div"),
@@ -203,12 +300,15 @@ zone.ondrop = (e) => {
   select([...(pick.multiple ? files : []), ...e.dataTransfer.files]);
 };
 form.oninput = (e) => {
-  if (e.target !== pick && files.length) {
-    clear();
-    crop();
-  }
+  if (e.target.closest(".params")) refresh();
 };
-form.onreset = () => select([]);
+form.onreset = () => {
+  select([]);
+  queueMicrotask(() => {
+    updateProfile();
+    history.reset?.();
+  });
+};
 copy.onclick = async () => {
   try {
     await navigator.clipboard.writeText(text.textContent);
@@ -231,15 +331,25 @@ form.onsubmit = async (e) => {
   };
   try {
     progress(0);
-    if(matchMedia("(max-width:780px)").matches) $(".viewer").scrollIntoView({block:"nearest"});
-    const result = await processFiles(op, files, fields(), progress);
+    if (matchMedia("(max-width:780px)").matches)
+      $(".viewer").scrollIntoView({ block: "nearest" });
+    const a = fields();
+    if (getMode() === "fit") a.zoom = 100;
+    if (source && !pick.multiple) a.bitmap = source;
+    const result = await processFiles(getMode(), files, a, progress);
     if (stamp !== version) return;
     const { blob, ext } = result;
     if (blob.size > l.mb * blockBytes)
       fail("The result is too large for this device.");
+    let valid = false;
     if (blob.type.startsWith("image/")) {
       const b = await bitmap(blob);
       if (stamp === version) preview(after, b);
+      if (profiles[key()]) {
+        const node = element("div");
+        valid = await report(node, key(), blob, b.width, b.height, true);
+        if (stamp === version) outputReport.replaceChildren(node);
+      }
       b.close();
     } else if (ext === "pdf") {
       const d = await openPdf(blob);
@@ -256,9 +366,19 @@ form.onsubmit = async (e) => {
       text.textContent = result.text;
       copy.textContent = t("Copy text");
     }
+    if (result.entries) {
+      parts.append(element("strong", t("Download separately")));
+      result.entries.forEach((item, i) => {
+        const a = element("a", i + 1 + " · " + fileSize(item.size));
+        a.href = URL.createObjectURL(item);
+        partURLs.push(a.href);
+        a.download = "kitlumo-" + (i + 1) + "." + result.partExt;
+        parts.append(a);
+      });
+    }
     progress(100);
     const warning =
-      blob.size < Number(min) * 1000
+      blob.size < (profile ? profiles[key()][2] : Number(min)) * 1000
         ? t(
             "Below the minimum size. Use a more detailed original or larger dimensions if permitted.",
           )
@@ -270,6 +390,17 @@ form.onsubmit = async (e) => {
     dl.href = url;
     dl.download = "kitlumo-" + document.body.dataset.page + "." + ext;
     dl.hidden = false;
+    if (profile) {
+      if (valid) dl.click();
+      else if (!warning)
+        state.textContent +=
+          " · " +
+          t(
+            profiles[key()][5] === "live"
+              ? "Practice only"
+              : "This file still needs changes. Check the highlighted rules before downloading.",
+          );
+    }
   } catch (err) {
     if (stamp === version) {
       bar.hidden = true;

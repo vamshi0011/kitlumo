@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 export function offline(write, pages) {
   const groups = {};
   for (const path of pages) {
-    const lang = path.match(/^\/(es|pt|de|hi|fr)\//)?.[1] || "en";
+    const lang = path.match(/^\/(es|pt|de|hi|fr|te|ta|ar|id)\//)?.[1] || "en";
     (groups[lang] ??= []).push("." + path);
   }
   const assets = readdirSync("dist", { recursive: true, withFileTypes: true })

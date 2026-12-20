@@ -63,7 +63,7 @@ function localize(source, dict, prefix, lang, path, origin) {
       else if (href?.value.startsWith("/") && !href.value.includes(".txt"))
         href.value = prefix + href.value;
     }
-    if (n.tagName === "html") attr("lang").value = lang;
+    if (n.tagName === "html"){attr("lang").value=lang;if(lang==="ar")n.attrs.push({name:"dir",value:"rtl"})}
     if (attr("rel")?.value === "canonical")
       attr("href").value = origin + prefix + path;
     if (n.tagName === "meta") {
@@ -91,13 +91,14 @@ export function expand({ pages, origin, write, icon }) {
     const extra = j
       ? JSON.parse(read("translations/" + lang + "-studio.json"))
       : {};
-    Object.assign(dict, extra);
+    const additions=j?JSON.parse(read("translations/"+lang+"-extra.json")):{}
+    Object.assign(dict, extra, additions);
     const messages = j
       ? JSON.parse(read("translations/" + lang + "-ui.json"))
       : {};
-    Object.assign(messages, extra);
-    for (const [k, ...values] of overrides) if (j) dict[k] = values[j - 1];
-    if (j) dict["74 tools"] = "74 " + dict.tools;
+    Object.assign(messages, extra,additions);
+    for (const [k, ...values] of overrides) if (j && values[j-1]) dict[k] = values[j - 1];
+    if (j) dict["75 tools"] =  "75 " + dict.tools;
     for (const [i, t] of languages[0].tasks.entries())
       dict[t[0]] = l.tasks[i][0];
     for (const k of [
@@ -168,11 +169,11 @@ export function expand({ pages, origin, write, icon }) {
         path === "/"
           ? ["Saved tools", "Explore tools", "tool", "tools"]
           : src.includes("data-op=")
-            ? read("interface.txt").trim().split("\n")
+            ? [...read("interface.txt").trim().split("\n"),...read("upgrade.txt").split("\n").slice(0,29)]
             : src.includes("data-tool=")
               ? Object.keys(messages).filter(
                   (k) =>
-                    !(k in extra) ||
+                    (!(k in extra)&&!(k in additions)) ||
                     ["Download", "Copied", "Cancel"].includes(k),
                 )
               : [];

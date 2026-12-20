@@ -472,10 +472,10 @@ pre {
 }
 .skip {
   position: absolute;
-  left: -1000px;
+  inset-inline-start: -1000px;
 }
 .skip:focus {
-  left: 0;
+  inset-inline-start: 0;
   background: var(--surface);
 }
 :focus-visible,

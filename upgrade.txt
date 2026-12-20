@@ -1,0 +1,57 @@
+Exam Document Checker
+Check photo or signature size, pixels and format before an exam application.
+Select your exam and document. Review the checks, adjust the framing and save a corrected JPEG. A green result covers only the checks shown.
+Exam and document
+Check your original
+Check your result
+Auto fix and download
+Manual review
+Background, lighting, face position, ink and clarity need a visual check. The portal decides acceptance.
+Within range
+Needs attention
+Preferred dimensions
+Live photo required. Use the official portal camera for this step.
+Practice only
+The file is below the required minimum. Choose a more detailed original. No download was started.
+This file still needs changes. Check the highlighted rules before downloading.
+Official notice
+Zoom
+Undo
+Redo
+Compare
+Full screen
+Close
+Custom size
+Custom target in KB
+Drag pages to reorder or use the arrow buttons. Remove unwanted pages before saving.
+Page thumbnails
+Download separately
+Processing locally
+Application guides
+Photo uploads and live capture
+Learn when to resize a portrait and when the portal needs a new camera capture.
+Read the field label before choosing a file. A photograph upload and a live capture can be separate steps in the same application. For example, the linked IBPS notice asks for a photo file as well as a live image. The SSC and railway examples use a live portrait. A saved photo cannot complete a camera step.
+For a file upload, start with the original photograph. Keep your head straight and avoid strong shadows. Move the zoom control slowly until the top of the hair and the chin are both visible. Use the position controls to leave balanced space on each side. Check the actual pixels after the crop.
+For live capture, give the official application permission to use the camera. Place the phone at eye level, look toward the lens and check the preview before accepting it. Avoid scanning an existing photo or photographing another screen. If the portal rejects the capture, follow its own instructions.
+Why a small signature gets rejected
+Check minimum size, proportions and legibility before submitting a handwritten signature.
+A small signature can be below the minimum even when it is sharp. First check the lower and upper size limits in the notice. The checker compares the actual bytes with both limits. Adding blank space to create a larger file can make the writing appear smaller in the application preview.
+Start with a well lit scan on clean paper. Crop the surrounding desk out of the image and keep a narrow margin around every stroke. A close crop matters more than making an old thumbnail larger. When the dimensions are preferred rather than mandatory, check the instructions before changing them.
+Check the exported file again at normal size. Look at the ends of long strokes and the spaces between letters. If the file is too small, scan again at a higher resolution and start from that copy. Do not add noise or random bytes to force the size into the range.
+Check a PDF before an exam upload
+Check page order, file limits and readability before attaching an application document.
+Read the upload field carefully. A certificate, a marksheet and a response to an examination question can have different rules. Use the exact maximum for that field. If the portal requests separate documents, keep them separate even if a combined file would fit.
+Arrange the pages in the order requested. Open each thumbnail and check both sides of double sided documents. A page can look blank at a small scale even when it contains an important stamp. Keep the original file in case you need to start again.
+After compression, open the downloaded copy. Zoom in on dates, registration numbers and any small print near seals. Compression can turn pages into images and invalidate a digital signature. If a signed original is required, ask the issuer for a suitable file instead of editing it.
+Frequently asked questions
+What should I check before sharing?
+Can I work offline?
+Save the offline pack on the homepage while connected. Browser storage can be cleared after updates. Test the tool offline before relying on it.
+Do my files leave the browser?
+Processing runs on your device. A download creates a local copy. Using Share sends the result to the receiving app you choose.
+Why does my file fail?
+Check the type and size shown above. Try an unlocked file and close unused tabs. If a large job fails, try fewer pages or smaller images.
+How do I keep my original?
+Save the new file with a different name. Reopen the copy to check the content before replacing or sharing the original.
+Why does a valid photo still need review?
+The tool reads image format, pixel dimensions and file size. It cannot judge identity, permitted clothing, background or the authenticity of a signature.

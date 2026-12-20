@@ -32,6 +32,7 @@ function setup(tool) {
   };
   if (target)
     target.onchange = () => {
+      $("#customWrap").hidden=$("#customKB").disabled=target.value!=="custom"
       const q = $("#f1");
       q.closest("label").hidden = !!target.value;
       if (target.value) q.value = "75";
@@ -120,7 +121,7 @@ function setup(tool) {
       worker.postMessage({
         tool,
         compact: l.mb === 20,
-        target: Number(target?.value || 0),
+        target: Number(target?.value==="custom"?$("#customKB").value:target?.value || 0),
         files,
         args: tool.fields.map(([, type], i) => {
           const value = $("#f" + i).value;
@@ -152,7 +153,7 @@ function setup(tool) {
     files = [];
     generation++;
     checking = false;
-    if (target) $("#f1").closest("label").hidden = false;
+    if(target){ $("#f1").closest("label").hidden=false;$("#customWrap").hidden=$("#customKB").disabled=true;}
     if (picker) {
       picker.value = "";
       warn("");

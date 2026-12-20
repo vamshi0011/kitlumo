@@ -1,6 +1,6 @@
-# Kitlumo 7.0
+# Kitlumo 8.0
 
-44 new browser workflows, 8 specialized PDF tasks and 22 original tools in each of six languages, one static HTML page per tool, plus a guide directory, four standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
+45 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of ten languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
 
 ## Develop
 
@@ -74,7 +74,7 @@ Run node benchmark.js on Linux after building to sample uncached page loads. See
 
 ## Localized PDF pages in version 5
 
-The 8 new tasks in six languages are linked from the homepage PDF section and have their own forms. The original 32 pages also have five translations in version 6. Edit locales.txt for task titles, summaries, interface prompts, instructions and limitations. search-pages.js renders the language switcher and cross-links. intent.js runs the conversions on demand. These are machine translations. Review terminology in each target market before promotion.
+The 8 new tasks in ten languages are linked from the homepage PDF section and have their own forms. The original 32 pages also have five translations in version 6. Edit locales.txt for task titles, summaries, interface prompts, instructions and limitations. search-pages.js renders the language switcher and cross-links. intent.js runs the conversions on demand. These are machine translations. Review terminology in each target market before promotion.
 
 For indexable production metadata, build with the public SITE_URL. Each localized URL then has a canonical pointing to itself, six reciprocal language links and an English x-default. The host-independent upload ZIP provides ordinary in-page language links until rebuilt for its final host. Verify the production sitemap contains 504 pages. See https://developers.google.com/search/docs/specialty/international/localized-versions for the format. Check real impressions by URL and country after launch. No keyword traffic, ranking or government upload requirement has been verified.
 
@@ -98,10 +98,18 @@ Use the repository name kitlumo and select GitHub Actions in Settings → Pages.
 
 ## Version 7
 
-Each language has 74 tool pages including specialized tasks and presets. The 44 additions use studio.txt for titles, instructions, settings and source identifiers. studio-pages.js renders their forms and links. Update the five translations/*-studio.json files when editing this content. Review the linked notice for the relevant recruitment cycle before changing exam settings. SSC and RRB portrait previews cannot substitute for live capture.
+Each language has 75 tool pages including specialized tasks and presets. The 44 additions use studio.txt for titles, instructions, settings and source identifiers. studio-pages.js renders their forms and links. Update the nine translations/*-studio.json files when editing this content. Review the linked notice for the relevant recruitment cycle before changing exam settings. SSC and RRB portrait previews cannot substitute for live capture.
 
 New file tools have independent input limits. Most accept about 20.97 MB combined. DOCX accepts 5 MB, and data URLs accept 1 MB. Batch tools accept ten images. The PDF page limit shown on each form depends on the operation. The DOCX converter produces image pages from paragraphs in the document body and omits pictures and rich formatting. Watermarks use Helvetica with limited script support. Removing a background uses a color tolerance, so it works best on a plain backdrop. Image upscaling uses a local 2× neural model with a maximum input of 256 pixels per side. OCR and AI data are loaded on demand or during an explicit offline download. No user files are sent to inference providers.
 
 Recent history stores four tool slugs locally. The homepage offers offline storage for the selected language and shared assets. Browser storage eviction and new deployments can remove cached content. Refresh online and save again if needed. The native share sheet requires a browser with file sharing support and a compatible receiving app. File links fall back to ordinary downloads.
 
 The GitHub preview remains public with noindex on each page. Configure production indexing only on the chosen canonical host. Verify the site in Search Console with the ownership token or DNS, then submit its sitemap. All Search Console and ad account steps are separate from the code build.
+
+## Version 8
+
+The exam checker evaluates JPEG signatures, decimal KB and dimensions. Check each linked notice before using the presets. Review background, framing, signature legibility and acceptance manually. Live photos are practice only. A conversion may fall below the requested minimum or remain too large. The output report and manual download remain available for review. Editing history covers parameter changes within the current selection. Organize PDF renders up to 100 thumbnails asynchronously. Full-screen view enlarges the preview.
+
+Ten interface languages include Telugu, Tamil, Arabic and Indonesian. Machine translations require native review, particularly exam instructions. OCR retains its six separate recognition languages. Edit questions.txt and upgrade.txt with the corresponding translations/*-extra.json.
+
+After production verification, export the English Queries.csv report for two equal periods from Google Search Console. Keep exports outside the repository. Run node keywords.js ../current.csv ../previous.csv to compare clicks and average position. Positive rank gain means a lower numerical position. Missing queries have no inferred change. The script does not contact Google or collect visitor data.

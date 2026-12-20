@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-const sources = {
+export const sources = {
   ssc: [
     "SSC Stenographer 2026",
     "https://ssc.gov.in/api/attachment/uploads/masterData/NoticeBoards/steno_notice_06052026.pdf",
@@ -66,8 +66,25 @@ export const studio = readFileSync("studio.txt", "utf8")
       source,
     };
   });
+
+export const lines=readFileSync("upgrade.txt","utf8").trim().split("\n")
+const faqRows=readFileSync("questions.txt","utf8").trim().split("\n").map(row=>row.split('|'))
+export const checker={id:"exam-document-checker",title:lines[0],desc:lines[1],help:lines[2],op:"check",icon:"ClipboardCheck",values:[200,230,50,20],group:"Exams"}
+studio.push(checker)
+const articles=["exam-photo-guide","signature-upload-guide","exam-pdf-guide"]
+const link=(slug,title)=>'<a class="guideLink" href="/'+slug+'/">'+title+'</a>'
+export const examGuides='<section class="more"><h2>'+lines[29]+'</h2><div class="shelf">'+articles.map((a,i)=>link(a,lines[30+i*5])).join('')+'</div></section>'
+export function faq(index){
+ const rows=[faqRows[index]||lines.slice(55,57),lines.slice(47,49),lines.slice(49,51),lines.slice(51,53),lines.slice(53,55)]
+ return '<section class="vhelp faq8"><h2>'+lines[45]+'</h2>'+rows.map(([q,a])=>'<details><summary>'+q+'</summary><p>'+a+'</p></details>').join('')+'</section>'
+}
 export function renderStudio({ page, save, badge, back, icon }) {
-  for (const t of studio) {
+  articles.forEach((a,i)=>{
+ const [title,desc,...body]=lines.slice(30+5*i,35+5*i)
+ const picks=studio.filter(s=>i===0?s.op==='photo'&&s.source:i===1?s.op==='fit'&&s.source:s.op==='compact'||s.op==='order')
+ page(a,title,desc,back+'<section class="reading"><h1>'+title+'</h1><p>'+desc+'</p>'+body.map(x=>'<p>'+x+'</p>').join('')+'<div class="shelf">'+link(checker.id,checker.title)+picks.map(x=>link(x.id,x.title)).join('')+'</div></section>'+examGuides)
+ })
+ for (const t of studio) {
     const { id, op, group, source, values: v } = t;
     const multiple = ["images", "grid", "batch"].includes(op);
     const type =
@@ -105,13 +122,14 @@ export function renderStudio({ page, save, badge, back, icon }) {
         .join("") +
       "</select></label>";
     const fields = [
+ op==="check"?select("profile",lines[3],["ibps-photo","ibps-signature","ssc-signature","rrb-signature","gate-photo","gate-signature","ssc-photo","rrb-photo"].map(key=>[key,studio.find(s=>s.id===key+"-resizer").title])):"",
       ["photo", "fit"].includes(op)
         ? num("width", "Width in pixels", v[0]) +
           num("height", "Height in pixels", v[1]) +
           num("cap", "Maximum size in KB", v[2], v[3] || 1, 5000)
         : "",
-      op === "photo"
-        ? num("x", "Horizontal position", 50, 0, 100, true) +
+      op === "photo" || op==="check"
+        ? num("zoom",lines[17],100,100,300,true) +num("x", "Horizontal position", 50, 0, 100, true) +
           num("y", "Vertical position", 50, 0, 100, true)
         : "",
       ["compact", "shrink", "batch"].includes(op)
@@ -180,7 +198,7 @@ export function renderStudio({ page, save, badge, back, icon }) {
         '</div><p class="intro">' +
         t.desc +
         "</p>" +
-        notice +
+        notice + (op==="check"?'<div class="notice" id="rules">'+Object.entries(sources).filter(([k])=>k!=="upsc").map(([k,[name,url]])=>'<a data-source="'+k+'" href="'+url+'">'+lines[16]+'<span> · '+name+' ↗</span></a>').join('')+'</div>':source?link(checker.id,checker.title):'')+
         '<section class="bench"><form class="desk" data-op="' +
         op +
         '" data-kind="' +
@@ -200,14 +218,14 @@ export function renderStudio({ page, save, badge, back, icon }) {
         '</small><small id="cap"></small></label><div id="queue"></div><div class="params">' +
         fields +
         "</div>" +
-        (v[3] ? "<small>Minimum<span> · " + v[3] + " KB</span></small>" : "") +
-        '<div class="commands"><button type="submit" class="action">Create file</button><button type="reset">Start again</button></div><small class="local">' +
+        (op!=="check"&&v[3] ? "<small>Minimum<span> · " + v[3] + " KB</span></small>" : "") +
+        '<div class="commands"><button type="submit" class="action">'+(op==="check"?lines[6]:'Create file')+'</button><button type="reset">Start again</button></div><small class="local">' +
         icon("ShieldCheck", 16) +
         "Files stay on this device.</small></form>" +
         '<section class="desk viewer"><h2>Preview</h2><div class="canvases"><figure hidden><figcaption>Original</figcaption><canvas id="before"></canvas></figure><figure hidden><figcaption>Result</figcaption><canvas id="after"></canvas></figure></div><p role="status" id="status">Choose a file to see a preview.</p><progress hidden aria-label="Processing" max="100"></progress><pre hidden></pre><div class="commands"><a id="download" class="action" hidden>Download</a><button id="copyText" hidden>Copy text</button></div></section></section>' +
         '<section class="vhelp"><h2>How to use this tool</h2><p>' +
         (source?'Automated suggestions do not guarantee acceptance.':t.help) +
-        '</p></section><section class="more"><h2>Related tools</h2><div class="shelf">' +
+        '</p></section>'+faq(studio.indexOf(t))+(group==="Exams"?examGuides:"")+'<section class="more"><h2>Related tools</h2><div class="shelf">' +
         links +
         '</div></section><script type="module" src="/studio.js"></script>',
     );

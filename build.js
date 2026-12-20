@@ -1,5 +1,5 @@
 import {offline,extraLabels} from './offline.js'
-import {studio,renderStudio} from './studio-pages.js'
+import {studio,renderStudio,checker,examGuides} from './studio-pages.js'
 import {install} from './install.js'
 import {expand} from "./international.js"
 import { publish, hub } from "./search-pages.js";
@@ -91,13 +91,13 @@ const badge = (t) =>
 const card = (t) =>
   `<article data-id="${t.id}" data-group="${t.group}"><a href="/${t.id}/">${badge(t)}<h3>${t.title}</h3><p>${t.desc}</p></a>${save(t)}</article>`;
 const home = `<section class="hero"><div><h1>Small tools.<br><span>Big time savers.</span></h1><p>Edit PDFs, shrink photos and format text.<br>Your tools run on your device. Your files stay yours.</p><label class="search">${icon("Search", 22)}<input type="search" placeholder="Find a tool or task…" aria-label="Search tools" id="search"><kbd>/</kbd></label><div class="quick">Quick access<a href="/merge-pdf/">Merge PDF</a><a href="/compress-image/">Compress image</a><a href="/qr-code/">QR code</a></div></div><img src="/stack.svg" alt="" width="520" height="350"></section>
-<section id="tools"><div class="row"><h2 id="heading">Explore tools</h2><span id="count" aria-live="polite">74 tools</span><select id="order" aria-label="Sort tools"><option>Featured</option><option>A–Z</option></select></div>
+<section id="tools"><div class="row"><h2 id="heading">Explore tools</h2><span id="count" aria-live="polite">75 tools</span><select id="order" aria-label="Sort tools"><option>Featured</option><option>A–Z</option></select></div>
 <div class="filters">${Object.entries({All:groups.All,PDF:groups.PDF,Exams:"GraduationCap",...groups})
   .map(
     ([g, i]) =>
       `<button data-filter="${g}" aria-pressed="${g === "All"}">${icon(i, 16)}${g === "All" ? "All tools" : g}</button>`,
   )
-  .join("")}</div><div class="grid">${[...catalog.slice(0,4),...studio.slice(0,6),...catalog.slice(4),...studio.slice(6)].map(card).join("")}</div>
+  .join("")}</div><div class="grid">${[...catalog.slice(0,4),checker,...studio.slice(0,6),...catalog.slice(4),...studio.slice(6,-1)].map(card).join("")}</div>
 <div id="empty" hidden><h3>No matching tools</h3><p>Clear filters or use the bookmark on a tool to save it here.</p><a href="/">Show all tools</a></div></section>`;
 const pages = [];
 function page(slug, title, desc, content, tool) {
@@ -121,7 +121,7 @@ page(
   "Free online PDF, image, text and developer tools",
   "Merge PDFs, resize images, format JSON and calculate percentages locally with free browser tools.",
   home +
-    hub +
+    hub + examGuides +
     `<section class="more"><h2>Practical guides</h2><div class="shelf">${guideLinks()}</div></section>`,
 );
 const back = `<a class="back" href="/#tools">${icon("ArrowLeft", 16)} All tools</a>`;
@@ -159,7 +159,7 @@ for (let t of catalog) {
     t.title,
     t.desc + " " + lessons[t.id].title + ". See examples and FAQs.",
     `${back}<div class="row title">${badge(t)}<h1>${t.title}</h1>${save(t)}</div><p>${t.desc}</p>
-<div class="work"><section class="panel studio"><form autocomplete="off" data-tool='${JSON.stringify({ group: t.group, id: t.id, fields: t.fields })}'>${t.fields.map(field).join("")}${t.id === "compress-image" ? '<label>Size target<select id="target"><option value="">Use quality above</option><option value="50">Up to 50 KB</option><option value="100">Up to 100 KB</option><option value="200">Up to 200 KB</option><option value="500">Up to 500 KB</option><option value="1000">Up to 1 MB</option></select></label>' : ""}<div class="row"><button class="primary" type="submit">${t.action} ${icon("ArrowRight")}</button><button id="cancel" type="button" hidden>Cancel</button><button type="reset">Reset</button></div></form>
+<div class="work"><section class="panel studio"><form autocomplete="off" data-tool='${JSON.stringify({ group: t.group, id: t.id, fields: t.fields })}'>${t.fields.map(field).join("")}${t.id === "compress-image" ? '<label>Size target<select id="target"><option value="">Use quality above</option><option value="50">Up to 50 KB</option><option value="100">Up to 100 KB</option><option value="200">Up to 200 KB</option><option value="500">Up to 500 KB</option><option value="1000">Up to 1 MB</option><option value="custom">Custom size</option></select></label><label id="customWrap" hidden>Custom target in KB<input id="customKB" type="number" min="10" max="5000" value="75" required disabled></label>' : ""}<div class="row"><button class="primary" type="submit">${t.action} ${icon("ArrowRight")}</button><button id="cancel" type="button" hidden>Cancel</button><button type="reset">Reset</button></div></form>
 <div id="result" aria-live="polite" hidden><progress hidden aria-label="Processing"></progress><pre></pre><img alt="Generated output" hidden><button id="copy" hidden>Copy result</button><a id="download" class="primary" hidden>Download</a></div></section>
 <aside><div class="private">${icon("ShieldCheck", 22)}<div><strong>On-device processing</strong><p>No file uploads or account required.</p></div></div><h2>Quick tip</h2><p>${t.tip}</p>${t.group === "Calculators" ? "<p>Amounts are rounded to two places. Other decimal results may be rounded to 16 significant digits.</p>" : ""}<a class="jump" href="#guide">Read the guide ↓</a></aside></div>
 ${lesson(t)}${t.group === "PDF" ? hub : ""}
@@ -172,7 +172,7 @@ page(
   "guides",
   "Practical guides",
   "Step-by-step examples for document packets, photo uploads, comparing discounts and printing QR links.",
-  back + libraryPage,
+  back + libraryPage + examGuides,
 );
 for (const g of guides) page(g[0], g[1], g[2], back + story(g));
 for (const [slug, title, desc, detail] of policies)

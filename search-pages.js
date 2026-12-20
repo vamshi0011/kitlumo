@@ -62,6 +62,7 @@ export function publish({ origin, preview, write, pages, brand, icon }) {
       pt: ["Privacidade", "Termos", "Contato"],
       fr: ["Confidentialité", "Conditions", "Contact"],
       de: ["Datenschutz", "Nutzungsbedingungen", "Kontakt"],
+      te:["గోప్యత","నియమాలు","సంప్రదించండి"],ta:["தனியுரிமை","விதிகள்","தொடர்பு"],ar:["الخصوصية","الشروط","تواصل"],id:["Privasi","Ketentuan","Kontak"],
       hi: ["गोपनीयता", "शर्तें", "संपर्क"],
     }[lang];
     const homeBrand = brand.replace('href="/"', 'href="' + prefix + '/"');
@@ -90,16 +91,16 @@ export function publish({ origin, preview, write, pages, brand, icon }) {
         .join("");
       write(
         url.slice(1) + "index.html",
-        `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Kitlumo</title><meta name="description" content="${desc}">${alt}${preview ? '<meta name="robots" content="noindex">' : ""}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/intent.css"><script type="module" src="/intent.js"></script>
+        `<!doctype html><html lang="${lang}"${lang==="ar"?' dir="rtl"':""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Kitlumo</title><meta name="description" content="${desc}">${alt}${preview ? '<meta name="robots" content="noindex">' : ""}<meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/workspace.css"><link rel="stylesheet" href="/intent.css"><script type="module" src="/intent.js"></script>
 <script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebApplication", name: title, description: desc, inLanguage: lang, applicationCategory: "UtilitiesApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: 0, priceCurrency: "USD" }, ...(origin ? { url: origin + url } : {}) })}</script></head>
-<body><header><nav class="wrap">${homeBrand}<a href="${prefix}/#pdf-tools">${w[16]} ↗</a><button id="theme" aria-label="${({en:"Theme",fr:"Thème",es:"Tema",pt:"Tema",de:"Farbschema",hi:"थीम"})[lang]}">${icon("Moon")}${icon("Sun")}</button></nav></header>
+<body><header><nav class="wrap">${homeBrand}<a href="${prefix}/#pdf-tools">${w[16]} ↗</a><button id="theme" aria-label="${({en:"Theme",fr:"Thème",es:"Tema",pt:"Tema",de:"Farbschema",hi:"थीम",te:"థీమ్",ta:"தோற்றம்",ar:"المظهر",id:"Tema"})[lang]}">${icon("Moon")}${icon("Sun")}</button></nav></header>
 <main class="wrap"><div class="langs">${langs}</div><div class="format">PDF → ${ext} ${i === 6 ? " · OCR" : ""}${i === 0 ? " · 100 KB" : i === 1 ? " · 200 KB" : ""}</div>
 <h1>${title}</h1><p class="lead">${desc}</p><div class="work">
 <section class="panel studio"><form data-i="${i}" data-max="${max}" data-words='${words}'>
 <label class="zone"><input id="pick" type="file" accept="application/pdf,.pdf" ${i === 2 ? "multiple" : ""} required><span class="upload">${icon("Files", 32)}</span><span class="pick">${w[2]}</span><small>${i === 2 ? "2–10 PDF · " : ""}${limitLabel(pdfTaskCap)} · ${w[19]} ≤ ${max}</small></label>
 <div id="queue"></div>
 ${i >= 3 ? `<label>${w[20]}<select id="range"><option value="all">${w[21]}</option><option value="one" ${i === 7 ? "selected" : ""}>${w[22]}</option></select></label><label ${i === 7 ? "" : "hidden"} id="number">${w[20]}<input id="page" type="number" min="1" max="250" value="1"></label>` : ""}
-${i === 6 ? `<label>${w[12]}<select id="language">${languages.map((v, j) => `<option value="${codes[j]}" ${v === l ? "selected" : ""}>${v.words[1]}</option>`).join("")}</select></label>` : ""}
+${i === 6 ? `<label>${w[12]}<select id="language">${languages.slice(0,codes.length).map((v, j) => `<option value="${codes[j]}" ${v === l ? "selected" : ""}>${v.words[1]}</option>`).join("")}</select></label>` : ""}
 <div class="row"><button type="submit" class="primary">${w[3]} · ${ext} →</button><button id="stop" type="button" hidden>${w[5]}</button></div>
 </form><div role="status" id="status"></div><a class="primary" id="download" hidden></a></section>
 <aside><div class="private">${icon("ShieldCheck", 22)}${w[11]}</div><p>${help}</p><h2>${w[13]}</h2><p>${review}</p></aside></div>

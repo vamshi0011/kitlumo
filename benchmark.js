@@ -23,14 +23,31 @@ try {
     uploadThroughput: 150000,
   });
   await s.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  for (const route of ["/", "/merge-pdf/"]) {
+  await p.addInitScript(() => {
+    window.metrics = { lcpMs: null, shift: 0 };
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries())
+        window.metrics.lcpMs = Math.round(e.startTime);
+    }).observe({ type: "largest-contentful-paint", buffered: true });
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries())
+        if (!e.hadRecentInput) window.metrics.shift += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+  });
+  for (const route of [
+    "/",
+    "/merge-pdf/",
+    "/exam-document-checker/",
+    "/organize-pdf/",
+  ]) {
     let rows = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
       sizes = [];
       await p.goto("http://127.0.0.1:4177" + route);
       await p.evaluate(() => document.fonts.ready);
-      await p.waitForTimeout(120);
+      await p.waitForTimeout(450);
       rows.push({
+        ...(await p.evaluate(() => window.metrics)),
         load: Math.round(
           await p.evaluate(
             () => performance.getEntriesByType("navigation")[0].loadEventEnd,

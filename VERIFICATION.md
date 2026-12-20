@@ -1,5 +1,9 @@
 # Release verification
 
+## Version 8
+
+880 localized pages plus the shared 404. Run node pages.js separately to check noindex preview links under /kitlumo/. The v8-test.js suite checks a generated JPEG, zoom history, comparison and dialog controls, camera warnings, drag order in downloaded PDFs, password-protected PDF handling and a custom 75 KB ceiling. Run node benchmark.js for three local samples per route. The largest paint and cumulative shift at sampling time are laboratory diagnostics. Real visitor performance needs production data.
+
 ## Version 7
 
 The build produces 504 pages across six languages, plus a shared 404. A configured HTTPS origin is used for sitemap and reciprocal alternate URL tests. Chromium tests submitted the 44 new English forms using synthetic images, PDF and DOCX fixtures. Tests inspected file downloads, ZIP counts, selected PDF page orders, rotation, JPEG size ceilings, OCR digits and the 2× image dimensions. The mobile language suite visited the 380 translated core URLs, including the new pages, and submitted the 22 original tools per translated language. Offline tests saved English assets, disconnected Chromium, ran the percentage calculator and cleared history. A separate /kitlumo/ build checked representative paths, including AI, OCR and exam presets.

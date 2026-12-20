@@ -1,0 +1,44 @@
+Can I change the photo order?|Use the arrows beside each filename before creating the PDF. The first image becomes the cover page.
+Where are the other pictures?|A document with more than one page produces a ZIP archive. Extract it or download individual pages from the results.
+Will my Word layout stay the same?|Only paragraphs from the main DOCX text are rendered. Use the original editor for tables, graphics and exact pagination.
+Does splitting preserve a digital signature?|Editing a signed file can invalidate its signature. Keep the signed original for verification.
+Does this guarantee passport acceptance?|The tool crops a portrait to pixel dimensions. Check the physical print size, head position and background with the issuing authority.
+Why are there white margins?|The signature is fitted without stretching it. Crop excess paper from the source if the ink looks too small.
+Why did part of my subject disappear?|The top left pixel supplies the background color. Lower the tolerance if similar colors are disappearing from the subject.
+Can this restore missing details?|The model estimates new pixels from nearby patterns. It cannot verify faces, lettering or numbers in a blurry source.
+Can I repeat a page?|Yes. Enter the same number twice in the order field. Use undo to restore the previous sequence.
+Why are some characters wrong?|Select the printed language and use a straight, high contrast scan. Check similar looking digits against the source.
+Can I hide personal data with a stamp?|No. The original content remains underneath the watermark. Use proper redaction before sharing sensitive material.
+Does numbering replace old footers?|New numbers are drawn over the page. Check the bottom margin for collisions with existing content.
+Does turning a PDF change its text?|Rotation changes the viewing angle. It does not correct the reading order of extracted text.
+Why is the PNG larger than the JPEG?|PNG retains sharp edges without lossy compression. Photos often need more space in this format.
+Why does a scan return no words?|A scan may contain only pictures. Export the page as an image and use the OCR tool to read printed text.
+Can I undo the reversal?|Run the reversed copy through the tool once more to restore the original page order. Keep the source for forms or signatures.
+Will text still be searchable?|This conversion renders pages as gray images. Keep a separate copy of your text PDF for search.
+How are odd page counts handled?|The last sheet has empty cells when fewer than four pages remain. Check the final sheet before printing several copies.
+Can a recruiter search the compressed resume?|An unchanged file keeps its text. A recompressed image PDF can lose text selection and may be difficult for hiring software to read.
+Is this limit the same for every UPSC upload?|No. This example concerns the question representation portal. Read the instructions for your specific document.
+Can I upload the practice portrait?|The linked SSC procedure uses a live capture. Follow the official camera prompts instead of using a prepared portrait.
+Why is the signature box wide?|The starting rectangle follows the proportions of the linked notice. Confirm the printed dimensions separately when required.
+Is the portrait upload the last step?|The linked IBPS instructions also require a live photograph. Complete both steps if the portal requests them.
+Why is my signature below the minimum?|A plain white scan can compress very efficiently. Try a detailed original and confirm which dimensions are preferred.
+Can I use a previously saved selfie?|The linked railway notice requires live capture. This page only lets you review framing for that step.
+Does the scan need a minimum resolution?|Check both pixel dimensions and the scanner settings. The linked notice also specifies a minimum scanning resolution.
+What about face coverage?|Check the official examples for the required face area. A matching file size does not establish acceptable framing.
+Which ratio does the checker use?|It divides the width by the height and compares it with the permitted interval for a landscape signature.
+Will small lettering stay readable?|At this low limit fine strokes may disappear. Zoom in on every line and check the final dimensions.
+Can this meet a minimum as well?|This preset enforces only a maximum. Check the output against any lower bound in your application.
+Why did the image dimensions change?|The encoder reduces dimensions when quality adjustments alone cannot meet the limit. Check the new width before upload.
+What if my image is already small?|Reencoding may still change colors or dimensions. Keep the original if it already satisfies the application.
+What happens to transparent pixels?|The JPEG uses a white background. Check pale lettering and white logos before downloading.
+Will this remove JPEG artifacts?|No. PNG preserves the pixels it receives, including existing blocks and noise.
+Can I use the file in older software?|Confirm WebP support in the receiving app. Keep a JPEG or PNG copy for software that cannot open WebP.
+How do I move the crop?|Adjust zoom first. Then use the position controls to move the visible area toward your subject.
+Why did the width and height swap?|A quarter turn changes a landscape rectangle into a portrait rectangle. A half turn keeps the dimensions.
+How can I check the direction?|Look at a word or number in the original. A horizontal mirror reverses the order of letters visually.
+Why do two colors look alike?|Different colors can have similar brightness. Check labels and chart legends before printing.
+Can blur safely hide sensitive details?|No. Use a permanent redaction method for private text or identifying details.
+Does the limit apply to the entire ZIP?|The selected size applies separately to each image. The ZIP contains the individual outputs.
+Are photos cropped on the sheet?|Each picture fits inside its own cell. Empty margins preserve the original proportions.
+Is the encoded text private?|Anyone with the full data URL can recover the original file. Treat it like the source image.
+Does the report show my location?|The report displays dimensions and file properties. It does not inspect location tags or prove that metadata has been removed.
