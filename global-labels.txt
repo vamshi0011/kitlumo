@@ -1,0 +1,33 @@
+Official instructions
+Print dimensions
+Preview only
+Paper size
+Course
+Credits
+Grade points
+Add course
+Remove course
+Scale
+Reverse direction
+Region
+Date
+Number
+Decimal value
+Use a valid number without thousands separators.
+File size
+Within limit
+Over limit
+Total size
+Page
+Selectable text
+No text detected
+Choose up to ten documents within the device limit.
+Review the preview against the official instructions.
+Remember recent tools and count download clicks on this browser
+Optional history is off by default. Files and text are never saved in this history.
+Remove offline copies and clear site preferences
+Data cleared
+Language
+Use browser language
+PDF text may be incomplete. Review the original.
+Optional browser history stores the last four tool names and a download click count only if enabled. Clear these settings on the home page. Saved files on your device are separate.

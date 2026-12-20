@@ -92,7 +92,7 @@ const badge = (t) =>
 const card = (t) =>
   `<article data-id="${t.id}" data-group="${t.group}"><a href="/${t.id}/">${badge(t)}<h3>${t.title}</h3><p>${t.desc}</p></a>${save(t)}</article>`;
 const home = `<section class="hero"><div><h1>Small tools.<br><span>Big time savers.</span></h1><p>Edit PDFs, shrink photos and format text.<br>Your tools run on your device. Your files stay yours.</p><label class="search">${icon("Search", 22)}<input type="search" placeholder="Find a tool or task…" aria-label="Search tools" id="search"><kbd>/</kbd></label><div class="quick">Quick access<a href="/merge-pdf/">Merge PDF</a><a href="/compress-image/">Compress image</a><a href="/qr-code/">QR code</a></div></div><img src="/stack.svg" alt="" width="520" height="350"></section>
-<section id="tools"><div class="row"><h2 id="heading">Explore tools</h2><span id="count" aria-live="polite">90 tools</span><select id="order" aria-label="Sort tools"><option>Featured</option><option>A–Z</option></select></div>
+<section id="tools"><div class="row"><h2 id="heading">Explore tools</h2><span id="count" aria-live="polite">100 tools</span><select id="order" aria-label="Sort tools"><option>Featured</option><option>A–Z</option></select></div>
 <div class="filters">${Object.entries({All:groups.All,PDF:groups.PDF,Exams:"GraduationCap",...groups})
   .map(
     ([g, i]) =>

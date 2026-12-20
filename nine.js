@@ -1,3 +1,4 @@
+import {setupWorld} from "./world.js"
 import { calculate } from "./science.js";
 import { limits } from "./safety.js";
 const $ = (s) => document.querySelector(s),
@@ -114,7 +115,8 @@ function getFiles() {
     ...x.files,
   ]);
 }
-switch (id) {
+const world=setupWorld({id,el,field,file,group,number,option,form,view,t,progress})
+if(!world)switch (id) {
   case "smart-file-tools": {
     const pick = file(
       "files",
@@ -382,6 +384,7 @@ form.onreset = () => {
   if (id === "cgpa-percentage") queueMicrotask(mode.onchange);
 };
 async function execute(a, files) {
+ if(world)return world(a,files)
   switch (id) {
     case "typing-test": {
       if (!start) throw Error();
@@ -499,6 +502,8 @@ form.onsubmit = async (e) => {
     view.replaceChildren();
     status.textContent = t(
       [
+        "Use a valid number without thousands separators.",
+        "Choose up to ten documents within the device limit.",
         limited,
         "Choose an unlocked PDF with fewer pages.",
         "Select a smaller image or increase the size limit.",

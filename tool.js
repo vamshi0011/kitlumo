@@ -1,3 +1,4 @@
+import {decimal} from "./world.js"
 import { blockBytes, fileSize, limitLabel } from "./sizes.js";
 import { t, status, failure } from "./messages.js";
 import { inspect, limits } from "./safety.js";
@@ -127,7 +128,7 @@ function setup(tool) {
           const value = $("#f" + i).value;
           return document.documentElement.lang !== "en" &&
             Number.isFinite(Number(type))
-            ? value.replace(",", ".")
+            ? decimal(value)
             : value;
         }),
       });

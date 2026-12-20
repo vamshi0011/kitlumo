@@ -1,6 +1,6 @@
 import { parse, serialize } from "parse5";
 import { readFileSync, mkdirSync } from "node:fs";
-import { languages } from "./search-pages.js";
+import { languages,codes } from "./search-pages.js";
 const read = (file) => readFileSync(file, "utf8");
 const overrides = read("labels.txt")
   .trim()
@@ -20,7 +20,7 @@ function localize(source, dict, prefix, lang, path, origin) {
         k,
       ) ||
       !k ||
-      preserve.has(k) || /^(VTU ·|DU ·)/.test(k)
+      preserve.has(k) || languages.some(l=>l.words[1]===k) || /^(VTU ·|DU ·)/.test(k)
     )
       return x;
     if (k.endsWith(" | Kitlumo"))
@@ -54,6 +54,7 @@ function localize(source, dict, prefix, lang, path, origin) {
       }
       return;
     }
+    if(n.tagName==="option"&&attr("value")?.value===codes[languages.findIndex(l=>l.lang===lang)]&&n.parentNode?.attrs?.some(a=>a.name==="name"&&a.value==="lang"))n.attrs.push({name:"selected",value:""})
     if (n.tagName === "option" && !attr("value"))
       n.attrs.push({ name: "value", value: n.childNodes[0].value });
     if (n.tagName === "a") {
@@ -92,13 +93,13 @@ export function expand({ pages, origin, write, icon }) {
       ? JSON.parse(read("translations/" + lang + "-studio.json"))
       : {};
     const additions=j?JSON.parse(read("translations/"+lang+"-extra.json")):{}
-    Object.assign(dict, extra, additions);if(j)for(const [k,v] of Object.entries(JSON.parse(read("translations/"+lang+"-nine.json"))))dict[k]??=v;
+    Object.assign(dict, extra, additions);if(j)Object.assign(dict,JSON.parse(read("translations/"+lang+"-global.json")));if(j)for(const [k,v] of Object.entries(JSON.parse(read("translations/"+lang+"-nine.json"))))dict[k]??=v;
     const messages = j
       ? JSON.parse(read("translations/" + lang + "-ui.json"))
       : {};
     Object.assign(messages, extra,additions);
     for (const [k, ...values] of overrides) if (j && values[j-1]) dict[k] = values[j - 1];
-    if (j) dict["90 tools"] =  "90 " + dict.tools;
+    if (j) dict["100 tools"] =  "100 " + dict.tools;
     for (const [i, t] of languages[0].tasks.entries())
       dict[t[0]] = l.tasks[i][0];
     for (const k of [
@@ -181,6 +182,7 @@ export function expand({ pages, origin, write, icon }) {
         need.filter((k) => messages[k]).map((k) => [k, messages[k]]),
       );
       const html = (j ? localize(src, dict, prefix, lang, path, origin) : src)
+        .replace(" | Kitlumo</title>",j>=10?" · "+l.words[1]+" | Kitlumo</title>":" | Kitlumo</title>")
         .replace("</head>", () => alternate + "</head>")
         .replace('<button id="theme"', () => choose + '<button id="theme"')
         .replace(

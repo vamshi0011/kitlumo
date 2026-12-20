@@ -1,3 +1,5 @@
+import {limits} from "./safety.js"
+const lowMemory=limits().mb===20
 import { fileSize, pdfTaskCap } from "./sizes.js";
 const asset = (path) => new URL(path, import.meta.url).href;
 const $ = (s) => document.querySelector(s),
@@ -108,7 +110,7 @@ async function compress(j, doc, cap) {
     check(j);
     out.textContent = w[20] + " " + n + " / " + doc.numPages;meter.value=90*(n-1)/doc.numPages;
     const p = await doc.getPage(n);
-    images.push(await draw(p, doc.numPages > 3 ? 1100 : 1450, j));
+    images.push(await draw(p, lowMemory?960:doc.numPages > 3 ? 1100 : 1450, j));
     p.cleanup();
   }
   try {
@@ -151,7 +153,7 @@ async function convert(j, doc, ids) {
   if (i === 6) {
     const { createWorker } = (await import("tesseract.js")).default;
     check(j);
-    const ocr = await createWorker($("#language").value, 1, {
+    const numeric=$("#digits").checked;const ocr = await createWorker(numeric?"eng":$("#language").value, 1, {
       workerPath: asset("ocr-worker.js"),
       workerBlobURL: false,
       corePath: asset("ocr-core.js"),
@@ -163,7 +165,7 @@ async function convert(j, doc, ids) {
       ocr.terminate();
       check(j);
     }
-    j.ocr = ocr;
+    j.ocr = ocr; if(numeric)await ocr.setParameters({tessedit_char_whitelist:"0123456789 "});
   }
   for (const n of ids) {
     check(j);
@@ -171,7 +173,7 @@ async function convert(j, doc, ids) {
     const p = await doc.getPage(n);
     let lines = [];
     if (i === 4 || i === 6) {
-      const { c } = await draw(p, i === 4 ? 1450 : 1750, j);
+      const { c } = await draw(p, i===4?(lowMemory?1250:1600):lowMemory?1550:2000, j);
       if (i === 4) {
         const s = Math.min(590 / c.width, 850 / c.height);
         const data = await (
@@ -210,7 +212,7 @@ async function convert(j, doc, ids) {
         }
         if (item.str.trim()) {
           if (row && last != null && x - last > 2)
-            row += i === 3 && x - last > 12 ? "\t" : " ";
+            row += i===3 && x-last>12 ? "\t" : /[\u3040-\u30ff\u3400-\u9fff]$/u.test(row)&&/^[\u3040-\u30ff\u3400-\u9fff]/u.test(item.str)?"":" ";
           row += item.str;
           last = x + item.width;
           base = y;
@@ -232,10 +234,11 @@ async function convert(j, doc, ids) {
           .split("\t")
           .flatMap((part, k) => [
             ...(k ? [new TextRun({ children: [new Tab()] })] : []),
-            new TextRun(part),
+            new TextRun({text:part,rightToLeft:/[\u0590-\u08ff]/u.test(part)}),
           ]);
         children.push(
           new Paragraph({
+            bidirectional:/^[\s\d]*[\u0590-\u08ff]/u.test(line),
             pageBreakBefore: first && children.length > 0,
             children: runs,
           }),
@@ -283,7 +286,7 @@ async function run(j) {
     cMapUrl: asset("cmaps/"),
     cMapPacked: true,
     wasmUrl: asset("wasm/"),
-    maxImageSize: 16000000,
+    maxImageSize: lowMemory?12000000:16000000,
     stopAtErrors: true,
   });
   const doc = await j.task.promise;

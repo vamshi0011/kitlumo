@@ -17,9 +17,10 @@ try {
     if (!r.ok()) console.log(r.status(), r.url());
   });
   await p.goto("/");
-  assert.equal(await p.innerText("#count"), "90 tools");
+  assert.equal(await p.innerText("#count"), "100 tools");
   await p.click("[data-filter=Exams]");
   assert.equal(await p.locator("article:visible").count(), 14);
+  await p.click(".nSummary summary");await p.check("#rememberTools");
   await p.click(".utility button:last-of-type");
   await p.waitForFunction(
     () =>

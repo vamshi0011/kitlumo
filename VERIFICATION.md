@@ -1,5 +1,9 @@
 # Release verification
 
+## Version 10
+
+The build checks 2,260 page titles, descriptions, internal routes and locale links. pages.js validates the separate preview including the 404. v10-test.js exercises the ten new workflows, including inspecting page dimensions of downloaded PDFs, selecting the browser language and checking the OCR language list. An installed engine can be selected on the command line. Generated translations and OCR results are not certified.
+
 ## Version 9
 
 The generator checks 1,030 localized pages plus the preview 404. v9-test.js exercises the 15 new workflows in Chromium with synthetic inputs including a generated red HEIC, QR code and two PDFs. The report tests use mocked responses without production credentials. Mobile widths are simulated. Verify physical print size and native-language translations independently.

@@ -12,7 +12,16 @@ function el(tag, text, cls) {
 }
 const id = location.pathname.split("/").filter(Boolean).at(-1),
   recentKey = "kitlumo-recent";
+const rememberKey = "kitlumo-optional-history";
+function historyOn() {
+  try {
+    return localStorage.getItem(rememberKey) === "yes";
+  } catch {
+    return false;
+  }
+}
 function recent() {
+  if (!historyOn()) return;
   try {
     const items = JSON.parse(localStorage.getItem(recentKey) || "[]");
     if ($("form") && id && !$("#search"))
@@ -86,7 +95,7 @@ if ("serviceWorker" in navigator && isSecureContext) {
   if ($("#search")) {
     const box = el("div", "", "utility"),
       install = el("button", t("Install app")),
-      offline = el("button", t("Save for offline use") + " · ~32 MB"),
+      offline = el("button", t("Save for offline use") + " · ~60 MB"),
       message = el("p");
     message.setAttribute("role", "status");
     install.onclick = async () => {
@@ -190,7 +199,7 @@ function count() {
   }
 }
 document.addEventListener("click", (e) => {
-  if (e.target.closest("a[download][href]"))
+  if (historyOn() && e.target.closest("a[download][href]"))
     try {
       localStorage.setItem(statsKey, count() + 1);
     } catch {}
@@ -210,7 +219,71 @@ if ($("#search")) {
     } catch {}
     update();
   };
-  summary.append(el("summary", t("Local usage summary")), value, clear);
+  const choice = el("input"),
+    label = el("label"),
+    remove = el(
+      "button",
+      t("Remove offline copies and clear site preferences"),
+    );
+  choice.type = "checkbox";
+  choice.id = "rememberTools";
+  choice.checked = historyOn();
+  label.append(
+    choice,
+    document.createTextNode(
+      " " +
+        t("Remember recent tools and count download clicks on this browser"),
+    ),
+  );
+  choice.onchange = () => {
+    try {
+      if (choice.checked) localStorage.setItem(rememberKey, "yes");
+      else {
+        for (const k of [rememberKey, recentKey, statsKey])
+          localStorage.removeItem(k);
+        $(".recent")?.remove();
+      }
+      update();
+    } catch {
+      choice.checked = false;
+    }
+  };
+  remove.onclick = async () => {
+    try {
+      for (const k of [rememberKey, recentKey, statsKey, "saved", "theme"])
+        localStorage.removeItem(k);
+      if ("serviceWorker" in navigator) {
+        const r = await navigator.serviceWorker.getRegistration(root.href);
+        if (r?.scope === root.href) await r.unregister();
+      }
+      if ("caches" in window)
+        for (const key of await caches.keys())
+          if (key.startsWith("kitlumo-" + root.href + "-"))
+            await caches.delete(key);
+      choice.checked = false;
+      $(".recent")?.remove();
+      value.textContent = t("Data cleared");
+      document
+        .querySelectorAll("[data-save]")
+        .forEach((b) => b.setAttribute("aria-pressed", "false"));
+      setTimeout(() => location.reload(), 800);
+    } catch {
+      value.textContent = t("Offline storage unavailable");
+    }
+  };
+  summary.append(
+    el("summary", t("Local usage summary")),
+    label,
+    el(
+      "p",
+      t(
+        "Optional history is off by default. Files and text are never saved in this history.",
+      ),
+    ),
+    value,
+    clear,
+    remove,
+  );
   box.append(start);
   $("#tools").before(box);
   summary.className = "nSummary";
@@ -359,3 +432,29 @@ if (dl) {
     attributeFilter: ["href", "hidden", "download"],
   });
 }
+
+// Suggest a supported browser language. Never redirect a shared link.
+const choices = [
+  ...document.querySelectorAll(".language a[hreflang],.langs a[hreflang]"),
+];
+const preferred = (navigator.languages || [navigator.language])
+  .map((code) => code.split("-")[0].toLowerCase())
+  .find((code) => choices.some((a) => a.hreflang === code));
+if (preferred && preferred !== lang) {
+  const target = choices.find((a) => a.hreflang === preferred);
+  const switcher = el(
+    "a",
+    t("Use browser language") + " · " + target.textContent + " →",
+    "localHint",
+  );
+  switcher.href = target.href;
+  switcher.hreflang = preferred;
+  if ($("#search")) $(".nFast").append(switcher);
+  else if ($(".language>div")) {
+    target.classList.add("preferred");
+    target.title = t("Use browser language");
+    $(".language>div").prepend(target);
+  } else $(".langs")?.before(switcher);
+}
+const chosen = $(".langs a[aria-current]");
+if (chosen) chosen.parentNode.prepend(chosen);

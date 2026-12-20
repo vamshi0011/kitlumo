@@ -22,7 +22,7 @@ export function edits(form, refresh) {
     redo.disabled = index === history.length - 1;
   }
   function record() {
-    const val = JSON.stringify(fields.map((x) => x.value));
+    const val = JSON.stringify(fields.map((x) => x.type==="checkbox"?x.checked:x.value));
     if (val === history[index]) return;
     history.splice(index + 1);
     history.push(val);
@@ -38,7 +38,7 @@ export function edits(form, refresh) {
   function move(n) {
     if (!history[index + n]) return;
     index += n;
-    JSON.parse(history[index]).forEach((v, i) => (fields[i].value = v));
+    JSON.parse(history[index]).forEach((v, i) => (fields[i][fields[i].type==="checkbox"?"checked":"value"] = v));
     update();
     refresh();
   }

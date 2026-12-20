@@ -1,6 +1,6 @@
-# Kitlumo 9.0
+# Kitlumo 10.0
 
-60 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of ten languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
+70 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of twenty languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
 
 ## Develop
 
@@ -33,7 +33,7 @@ After deployment check the homepage, direct tool URLs, unknown URLs, /robots.txt
 
 ## Publishing and editorial settings
 
-The portable package contains 504 indexable pages plus a dedicated 404 response. The editorial content is rendered as HTML during the build. Native details elements keep answers usable with JavaScript switched off. The tool itself requires scripts. Update lessons.txt and checks.txt together, using the existing slug, four paragraphs, five question and answer pairs and a separate practical check. The build validates each guide and fails for missing material or duplicate descriptions.
+The portable package contains 2,260 localized pages plus a dedicated 404 response. The editorial content is rendered as HTML during the build. Native details elements keep answers usable with JavaScript switched off. The tool itself requires scripts. Update lessons.txt and checks.txt together, using the existing slug, four paragraphs, five question and answer pairs and a separate practical check. The build validates each guide and fails for missing material or duplicate descriptions.
 
 Build-time variables are optional. Never use login credentials here. All configured values appear in the public website.
 
@@ -76,13 +76,13 @@ Run node benchmark.js on Linux after building to sample uncached page loads. See
 
 The 8 new tasks in ten languages are linked from the homepage PDF section and have their own forms. The original 32 pages also have five translations in version 6. Edit locales.txt for task titles, summaries, interface prompts, instructions and limitations. search-pages.js renders the language switcher and cross-links. intent.js runs the conversions on demand. These are machine translations. Review terminology in each target market before promotion.
 
-For indexable production metadata, build with the public SITE_URL. Each localized URL then has a canonical pointing to itself, six reciprocal language links and an English x-default. The host-independent upload ZIP provides ordinary in-page language links until rebuilt for its final host. Verify the production sitemap contains 504 pages. See https://developers.google.com/search/docs/specialty/international/localized-versions for the format. Check real impressions by URL and country after launch. No keyword traffic, ranking or government upload requirement has been verified.
+For indexable production metadata, build with the public SITE_URL. Each localized URL then has a canonical pointing to itself, twenty reciprocal language links and an English x-default. The host-independent upload ZIP provides ordinary in-page language links until rebuilt for its final host. Verify the production sitemap contains 504 pages. See https://developers.google.com/search/docs/specialty/international/localized-versions for the format. Check real impressions by URL and country after launch. No keyword traffic, ranking or government upload requirement has been verified.
 
 New tasks accept up to 15.73 MB combined, with up to 10 PDFs for merging and 250 pages total. The compression tools accept up to six pages. They pass through inputs below the selected threshold and rasterize larger pages to a new PDF. This can discard links, accessibility tags, interactive elements, attachments and digital signatures. Inspect the entire result before use. Prefer the signed original. These tools do not certify application eligibility.
 
 DOCX export uses a text layer for editable outputs, tab stops for widely spaced marksheet columns, or a picture per page in layout mode. Plain text and marksheet modes process up to 20 pages, layout up to six, mobile up to five and OCR up to three. Choose a single source page for longer files up to 250 pages. Word files are working copies. OCR and document order can be incorrect.
 
-Keep the full output folder together at the host root. The PDF reader, OCR engine, fonts and six language models load from this host only when needed. Preserve the headers for same-origin assets and WebAssembly. Model files with the .traineddata.gz extension must be served as files. Test the published OCR endpoint after hosting. This release has no ad scripts. Avoid third-party scripts in sensitive conversion workspaces.
+Keep the full output folder together at the host root. The PDF reader, OCR engine, fonts and twenty language models load from this host only when needed. Preserve the headers for same-origin assets and WebAssembly. Model files with the .traineddata.gz extension must be served as files. Test the published OCR endpoint after hosting. This release has no ad scripts. Avoid third-party scripts in sensitive conversion workspaces.
 
 ## Localization
 
@@ -129,3 +129,13 @@ Build with SITE_URL set to your production HTTPS origin. Run the following comma
 - node keywords.js remains available for exported reports. No access tokens or external analytics scripts are shipped to visitors. The local usage summary counts download clicks, including retries, on this browser. Its reset control removes the count.
 
 Builds validate internal page links and alternate URLs. pages.js checks preview assets. Each push runs verification. The hidden after-content slot is a placement marker only. It serves no ads. No ad provider or consent management configuration is enabled.
+
+## Version 10
+
+100 tools and presets, 20 interface languages, 20 OCR packs and 2,260 localized routes. English remains the default. The language switcher suggests a supported browser language without redirecting the visitor. Regional Formats uses the chosen locale and a Gregorian calendar date. Decimal input accepts a single decimal point or comma and no grouping. The GPA form is credit weighted and uses grade points supplied by the user. A regional preset does not override an institution’s rules.
+
+Passport pages are framing previews, not official prints, face checks or application approval. Check the national authority links. Canada requires a commercial photographer. Document size checks use decimal KB and the limit entered by the applicant. CV checks detect a text layer, not ATS compatibility. Paper conversion fits page content within A4 or Letter, but interactive features can be lost. The mobile profile reduces raster dimensions during PDF processing. Complex text order, OCR and machine translations need manual review before relying on results.
+
+Recent history and download counts now require explicit opt-in in the home page usage summary. That control also clears local preferences and offline resources. Old descriptions in the release history are historical. Files stay on the device during processing. Offline mode downloads shared resources including all OCR packs and pages for the current language. A new deployment can clear an older cache.
+
+Run npm run verify for the Chromium checks. With Playwright Firefox and WebKit installed, run node v10-test.js firefox and node v10-test.js webkit after a build. These are desktop engines emulating a narrow viewport. They do not replace testing on a physical phone.

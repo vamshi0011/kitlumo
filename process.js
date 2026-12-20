@@ -119,9 +119,9 @@ function append(list, b) {
   list.push(b);
   if (list.reduce((a, x) => a + x.size, 0) > limit) fail(big);
 }
-async function recognize(b, lang, progress) {
+async function recognize(b, lang, progress,digits) {
   const { createWorker } = (await import("tesseract.js")).default;
-  const worker = await createWorker(lang, 1, {
+  const worker = await createWorker(digits?"eng":lang, 1, {
     workerPath: asset("ocr-worker.js"),
     workerBlobURL: false,
     corePath: asset("ocr-core.js"),
@@ -133,6 +133,7 @@ async function recognize(b, lang, progress) {
     errorHandler: () => {},
   });
   try {
+    if(digits)await worker.setParameters({tessedit_char_whitelist:"0123456789 "})
     return txt((await worker.recognize(b)).data.text);
   } finally {
     await worker.terminate();
@@ -148,7 +149,7 @@ async function image(op, f, a, progress) {
       s += String.fromCharCode(...bytes.subarray(i, i + 16384));
     return txt("data:image/" + mime + ";base64," + btoa(s));
   }
-  if (op === "ocr") return recognize(f, a.lang, progress);
+  if (op === "ocr") return recognize(f, a.lang, progress,a.digits);
   const b = a.bitmap || await bitmap(f);
   try {
     const { width: w, height: h } = b;

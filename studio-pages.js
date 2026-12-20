@@ -1,3 +1,4 @@
+import {languages,codes} from "./search-pages.js";
 import { readFileSync } from "node:fs";
 export const sources = {
   ssc: [
@@ -158,14 +159,7 @@ export function renderStudio({ page, save, badge, back, icon }) {
           ])
         : "",
       op === "ocr"
-        ? select("lang", "Text language", [
-            ["eng", "English"],
-            ["hin", "हिन्दी"],
-            ["fra", "Français"],
-            ["deu", "Deutsch"],
-            ["spa", "Español"],
-            ["por", "Português"],
-          ])
+        ? select("lang","Text language",languages.map((l,i)=>[codes[i],l.words[1]]))+'<label class="digitChoice"><input type="checkbox" name="digits" id="digits"><span>Digits only</span> (0–9)</label>'
         : "",
     ].join("");
     const related = studio.filter((q) => q.group === group);

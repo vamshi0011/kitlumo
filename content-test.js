@@ -1,3 +1,4 @@
+import {languages} from "./search-pages.js";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { catalog } from "./catalog.js";
@@ -7,7 +8,7 @@ export function auditContent(pages, origin) {
     descriptions = new Set(),
     answers = new Set(),
     counts = [];
-  assert.equal(pages.length, 1030);
+  assert.equal(pages.length, 2260);
   assert.equal(Object.keys(lessons).length, catalog.length);
   for (const path of pages) {
     const src = readFileSync("dist" + path + "index.html", "utf8");
@@ -26,7 +27,7 @@ export function auditContent(pages, origin) {
     if (path.startsWith("/en/") || pages.includes("/en/" + path.slice(4))) {
       const [, lang, slug] = path.split("/");
       assert(src.includes('<html lang="' + lang + '"'));
-      for (const code of ["en", "es", "pt", "fr", "de", "hi","te","ta","ar","id"]) {
+      for (const code of languages.map(l=>l.lang)) {
         const sibling = "/" + code + "/" + slug + "/";
         assert(src.includes('href="' + sibling + '" hreflang="' + code + '"'));
         if (origin)
@@ -43,8 +44,8 @@ export function auditContent(pages, origin) {
           ),
         );
     } else {
-      const base = path.replace(/^\/(es|pt|fr|hi|de|te|ta|ar|id)\//, "/");
-      for (const code of ["en", "es", "pt", "fr", "hi", "de","te","ta","ar","id", "x-default"]) {
+      const base = path.replace(/^\/([a-z]{2})\//, "/");
+      for (const code of [...languages.map(l=>l.lang),"x-default"]) {
         const sibling =
           (code === "en" || code === "x-default" ? "" : "/" + code) + base;
         if (code !== "x-default")

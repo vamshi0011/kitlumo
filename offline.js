@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 export function offline(write, pages) {
   const groups = {};
   for (const path of pages) {
-    const lang = path.match(/^\/(es|pt|de|hi|fr|te|ta|ar|id)\//)?.[1] || "en";
+    const lang = path.match(/^\/([a-z]{2})\//)?.[1] || "en";
     (groups[lang] ??= []).push("." + path);
   }
   const assets = readdirSync("dist", { recursive: true, withFileTypes: true })
@@ -62,6 +62,8 @@ export function extraLabels(lang, full) {
     lang === "en"
       ? {}
       : JSON.parse(readFileSync("translations/" + lang + "-nine.json"));
+  if(lang!=="en")Object.assign(extra,JSON.parse(readFileSync("translations/"+lang+"-global.json")))
+  common.push(...readFileSync("global-labels.txt","utf8").trim().split("\n"))
   if (full)
     for (const line of readFileSync("nine.txt", "utf8").trim().split("\n"))
       common.push(line.split("|")[3]);

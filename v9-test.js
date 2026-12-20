@@ -68,7 +68,7 @@ try {
     await p.waitForFunction(() => !document.querySelector("#nineForm").inert);
     return p.innerText(status);
   }
-  for (const { id } of additions) {
+  for (const { id } of additions.slice(0,15)) {
     await p.goto("/" + id + "/");
     await p.waitForSelector("#nineForm button");
     const files = await p.locator("input[type=file]").all();

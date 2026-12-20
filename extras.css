@@ -471,3 +471,26 @@ html{scroll-padding-bottom:100px}
 .nSummary button{padding:10px;border:1px solid var(--line);border-radius:12px}
 .nSummary summary{cursor:pointer}
 @media(max-width:600px){.nFast a{width:100%}}
+.localHint,.nFast .localHint{color:var(--link);background:transparent;font-size:13px;padding:10px;min-height:0;text-align:center;white-space:normal}
+.nFast{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.nSummary label{display:flex;align-items:start;gap:10px;margin-top:15px;line-height:1.5}
+.nSummary input[type=checkbox]{width:19px;height:19px;flex-shrink:0;accent-color:var(--accent)}
+.nSummary button{margin:0 8px 8px 0}
+.language>div a{overflow-wrap:anywhere;white-space:normal}
+.langs{flex-wrap:nowrap;overflow:auto;max-width:100%;padding-bottom:6px;scrollbar-width:thin}
+.langs a{white-space:nowrap}
+.courseRows{display:grid;gap:12px}
+.nine .courseRows fieldset{background:var(--soft);padding:12px;border-radius:14px}
+.courseRows input{background:var(--surface)}
+.nPreview canvas{margin:auto}
+#nOut p{overflow-wrap:anywhere}
+html:lang(ja),html:lang(ko),html:lang(zh),html:lang(th),html:lang(bn){line-height:1.55}
+@media(max-width:680px){
+ header nav,.nTitle,.lang,.language,.grid article,.row,.work,.nGrid>*,.nWork,.studio,.panel,.desk,.shelf>a,.reading,.bench{min-width:0}
+ main,.nNav,.grid article,footer{overflow-wrap:anywhere}
+ .language>div{max-width:min(72vw,245px)}
+ .nFast .localHint{width:100%}
+}
+.language a.preferred{font-weight:800;border-bottom:1px solid var(--line);color:var(--link)}
+.desk label.digitChoice,form label.digitChoice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+form label.digitChoice input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:var(--accent)}

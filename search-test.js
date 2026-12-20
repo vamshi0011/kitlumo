@@ -1,3 +1,4 @@
+import {languages} from "./search-pages.js";
 import { server } from "./server.js";
 import c from "@sparticuz/chromium";
 import { chromium } from "playwright-core";
@@ -97,11 +98,11 @@ try {
     console.log("Verified", i, out.length);
   }
   for (const path of paths)
-    for (const lang of ["en", "es", "pt", "fr", "de", "hi","te","ta","ar","id"]) {
+    for (const lang of languages.map(l=>l.lang)) {
       const res = await p.goto(path.replace("/en/", "/" + lang + "/"));
       assert.equal(res.status(), 200);
       assert.equal(await p.locator("html").getAttribute("lang"), lang);
-      assert.equal(await p.locator(".langs a").count(), 10);
+      assert.equal(await p.locator(".langs a").count(), 20);
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -109,7 +110,7 @@ try {
         p.url(),
       );
     }
-  console.log("All 80 localized pages passed");
+  console.log("All 160 localized pages passed");
 } finally {
   await b.close();
   server.close();
