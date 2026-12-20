@@ -1,0 +1,101 @@
+All tools|Herramientas|Ferramentas|Outils|Alle Tools|सभी टूल
+Saved|Guardadas|Salvas|Favoris|Merkliste|सहेजे गए
+Guides|Guías|Guias|Guides|Anleitungen|गाइड
+About|Nosotros|Sobre|À propos|Über uns|परिचय
+Privacy|Privacidad|Privacidade|Confidentialité|Datenschutz|गोपनीयता
+Terms|Condiciones|Termos|Conditions|Nutzungsbedingungen|शर्तें
+Contact|Contacto|Contato|Contact|Kontakt|संपर्क
+Small tools.|Pequeñas tareas.|Tarefas simples.|Petits outils.|Kleine Tools.|छोटे टूल।
+Big time savers.|Más tiempo para ti.|Mais tempo livre.|Gain de temps.|Mehr Zeit für dich.|समय की बचत।
+Find a tool or task…|Buscar una herramienta…|Buscar uma ferramenta…|Rechercher un outil…|Tool suchen…|टूल खोजें…
+Quick access|Accesos|Atalhos|Accès rapide|Direkt zu|झटपट खोलें
+Explore tools|Explorar herramientas|Explorar ferramentas|Explorer les outils|Tools entdecken|टूल देखें
+Saved tools|Herramientas guardadas|Ferramentas salvas|Outils favoris|Gespeicherte Tools|सहेजे गए टूल
+tool|herramienta|ferramenta|outil|Tool|टूल
+tools|herramientas|ferramentas|outils|Tools|टूल
+Images|Imágenes|Imagens|Images|Bilder|तस्वीरें
+Text|Texto|Texto|Texte|Text|टेक्स्ट
+Calculators|Calculadoras|Calculadoras|Calculatrices|Rechner|कैलकुलेटर
+Developer|Desarrollo|Desenvolvimento|Développement|Entwicklung|डेवलपर
+Merge PDF|Unir PDF|Juntar PDF|Fusionner des PDF|PDFs zusammenfügen|PDF जोड़ें
+Compress Image|Comprimir imagen|Comprimir imagem|Compresser une image|Bild komprimieren|तस्वीर का आकार घटाएँ
+Word Counter|Contador de palabras|Contador de palavras|Compteur de mots|Wörter zählen|शब्द गिनें
+JSON Formatter|Formateador JSON|Formatador JSON|Formateur JSON|JSON formatieren|JSON फ़ॉर्मेट करें
+Percentage Calculator|Calculadora de porcentajes|Calculadora de porcentagem|Calcul de pourcentage|Prozentrechner|प्रतिशत कैलकुलेटर
+QR Code Generator|Generador de códigos QR|Gerador de QR Code|Générateur de codes QR|QR-Code erstellen|QR कोड बनाएँ
+Resize Image|Redimensionar imagen|Redimensionar imagem|Redimensionner une image|Bildgröße ändern|तस्वीर की चौड़ाई बदलें
+Extract PDF Pages|Extraer páginas de PDF|Extrair páginas de PDF|Extraire des pages PDF|PDF-Seiten extrahieren|PDF से पन्ने निकालें
+Discount Calculator|Calculadora de descuentos|Calculadora de descontos|Calcul de remise|Rabattrechner|छूट कैलकुलेटर
+Case Converter|Cambiar mayúsculas y minúsculas|Alterar maiúsculas e minúsculas|Changer la casse|Groß- und Kleinschreibung|अक्षरों का केस बदलें
+Password Generator|Generador de contraseñas|Gerador de senhas|Générateur de mots de passe|Passwortgenerator|पासवर्ड बनाएँ
+Loan EMI Calculator|Calculadora de cuotas mensuales|Calculadora de parcelas mensais|Calcul des mensualités|Kreditratenrechner|लोन EMI कैलकुलेटर
+Base64 Converter|Conversor Base64|Codificar e decodificar Base64|Convertisseur Base64|Base64-Konverter|Base64 कन्वर्टर
+Remove Duplicate Lines|Eliminar líneas duplicadas|Remover linhas duplicadas|Supprimer les lignes en double|Doppelte Zeilen entfernen|दोहराई गई पंक्तियाँ हटाएँ
+Age Calculator|Calculadora de edad|Calculadora de idade|Calcul de l’âge|Altersrechner|उम्र कैलकुलेटर
+Length Converter|Conversor de longitud|Conversor de comprimento|Convertisseur de longueur|Längenumrechner|लंबाई बदलें
+UUID Generator|Generador de UUID|Gerador de UUID|Générateur d’UUID|UUID-Generator|UUID बनाएँ
+Reverse Text|Invertir texto|Inverter texto|Inverser le texte|Text umkehren|टेक्स्ट उलटें
+Compound Interest|Interés compuesto|Juros compostos|Intérêts composés|Zinseszins|चक्रवृद्धि ब्याज
+URL Encoder|Codificador de URL|Codificar e decodificar URL|Encodeur d’URL|URL-Kodierung|URL एनकोडर
+Tip Calculator|Calculadora de propinas|Calculadora de gorjetas|Calcul du pourboire|Trinkgeldrechner|टिप कैलकुलेटर
+BMI Calculator|Calculadora de IMC|Calcular IMC|Calcul de l’IMC|BMI-Rechner|BMI कैलकुलेटर
+A% of B|A % de B|A% de B|A % de B|A % von B|B का A प्रतिशत
+A as a percentage of B|A como porcentaje de B|A como porcentagem de B|A en pourcentage de B|A als Prozentsatz von B|A, B का कितना प्रतिशत है
+Change from A to B|Cambio de A a B|Variação de A para B|Variation de A à B|Änderung von A nach B|A से B तक बदलाव
+Calculate|Calcular|Calcular|Calculer|Berechnen|गणना करें
+Reset|Restablecer|Limpar|Réinitialiser|Zurücksetzen|रीसेट करें
+Copy result|Copiar resultado|Copiar resultado|Copier le résultat|Ergebnis kopieren|नतीजा कॉपी करें
+Copied|Copiado|Copiado|Copié|Kopiert|कॉपी हो गया
+Download|Descargar|Baixar|Télécharger|Herunterladen|डाउनलोड करें
+Cancel|Cancelar|Cancelar|Annuler|Abbrechen|रोकें
+Principal|Capital inicial|Capital inicial|Capital emprunté|Kreditbetrag|मूलधन
+Monthly payment|Cuota mensual|Parcela mensal|Mensualité|Monatsrate|मासिक किस्त
+Total payments|Total pagado|Total pago|Total versé|Gesamtbetrag|कुल भुगतान
+Total interest|Interés total|Juros totais|Total des intérêts|Gesamtzinsen|कुल ब्याज
+Interest|Interés|Juros|Intérêts|Zinsen|ब्याज
+Tip|Propina|Gorjeta|Pourboire|Trinkgeld|टिप
+Per person|Por persona|Por pessoa|Par personne|Pro Person|प्रति व्यक्ति
+You save|Ahorras|Economia|Économie|Ersparnis|बचत
+Final price|Precio final|Preço final|Prix final|Endpreis|अंतिम मूल्य
+Future value|Valor futuro|Valor futuro|Valeur future|Endkapital|भविष्य का मूल्य
+completed years|años cumplidos|anos completos|ans révolus|vollendete Jahre|पूरे वर्ष
+word|palabra|palavra|mot|Wort|शब्द
+words|palabras|palavras|mots|Wörter|शब्द
+character|carácter|caractere|caractère|Zeichen|अक्षर
+characters|caracteres|caracteres|caractères|Zeichen|अक्षर
+line|línea|linha|ligne|Zeile|पंक्ति
+lines|líneas|linhas|lignes|Zeilen|पंक्तियाँ
+files|archivos|arquivos|fichiers|Dateien|फ़ाइलें
+pages|páginas|páginas|pages|Seiten|पन्ने
+As of|Fecha de referencia|Data de referência|Date de référence|Stichtag|इस तारीख को
+From|De|De|De|Von|से
+To|A|Para|Vers|Nach|में
+Language|Idioma|Idioma|Langue|Sprache|भाषा
+PDF tools by task|Herramientas PDF por tarea|Ferramentas de PDF por tarefa|Outils PDF par tâche|PDF-Tools nach Aufgabe|काम के अनुसार PDF टूल
+Edit PDFs, shrink photos and format text.|Edita PDF, comprime fotos y da formato al texto.|Edite PDFs, comprima fotos e formate textos.|Modifiez des PDF, compressez des photos et formatez du texte.|PDFs bearbeiten, Fotos verkleinern und Text formatieren.|PDF संपादित करें, फ़ोटो का आकार घटाएँ और टेक्स्ट फ़ॉर्मेट करें।
+Your tools run on your device. Your files stay yours.|Todo se procesa en tu dispositivo. Tus archivos se quedan contigo.|Tudo é processado no seu dispositivo. Seus arquivos ficam com você.|Tout se fait sur votre appareil. Vos fichiers y restent.|Alles läuft lokal. Deine Dateien bleiben auf deinem Gerät.|सारा काम आपके डिवाइस पर होता है। फ़ाइलें आपके पास रहती हैं।
+Quick tip|Consejo|Dica rápida|Conseil|Tipp|सुझाव
+Mode|Modo|Modo|Mode|Modus|मोड
+Pretty print|Con sangría|Com recuo|Avec indentation|Einrücken|इंडेंट करें
+Minify|Minificar|Minificar|Minifier|Minimieren|छोटा करें
+Case|Mayúsculas y minúsculas|Maiúsculas e minúsculas|Casse|Schreibweise|अक्षरों का केस
+Title case|Iniciales en mayúscula|Iniciais maiúsculas|Initiales en majuscules|Wortanfänge groß|हर शब्द का पहला अक्षर बड़ा
+Use quality above|Usar calidad indicada|Usar qualidade indicada|Utiliser la qualité indiquée|Qualität wie oben|ऊपर दी गई गुणवत्ता
+Featured|Destacadas|Destaques|Sélection|Empfohlen|चुनिंदा
+Save|Guardar|Salvar|Enregistrer|Speichern|सहेजें
+Choose image|Elegir imagen|Escolher imagem|Choisir une image|Bild auswählen|तस्वीर चुनें
+Choose PDF|Elegir PDF|Escolher PDF|Choisir un PDF|PDF auswählen|PDF चुनें
+Choose PDFs|Elegir archivos PDF|Escolher PDFs|Choisir des PDF|PDFs auswählen|PDF फ़ाइलें चुनें
+Drop PDFs here|Suelta los PDF aquí|Solte os PDFs aqui|Déposez les PDF ici|PDFs hier ablegen|PDF फ़ाइलें यहाँ छोड़ें
+Drop an image here|Suelta una imagen aquí|Solte uma imagem aqui|Déposez une image ici|Bild hier ablegen|तस्वीर यहाँ छोड़ें
+Drop a PDF here|Suelta un PDF aquí|Solte um PDF aqui|Déposez un PDF ici|PDF hier ablegen|PDF यहाँ छोड़ें
+Annual rate (%)|Tasa anual (%)|Taxa anual (%)|Taux annuel (%)|Jahreszins (%)|वार्षिक दर (%)
+Allowed range|Intervalo permitido|Faixa permitida|Intervalle autorisé|Zulässiger Bereich|अनुमत सीमा
+Invalid input|Entrada no válida|Entrada inválida|Saisie incorrecte|Ungültige Eingabe|गलत इनपुट
+Size target|Tamaño máximo|Tamanho máximo|Taille maximale|Zielgröße|अधिकतम आकार
+Tip (%)|Propina (%)|Gorjeta (%)|Pourboire (%)|Trinkgeld (%)|टिप (%)
+Bill amount|Importe de la cuenta|Valor da conta|Montant de la note|Rechnungsbetrag|बिल की राशि
+Merge files|Unir archivos|Juntar arquivos|Fusionner|Zusammenfügen|फ़ाइलें जोड़ें
+word|palabra|palavra|mot|Wort|शब्द
+Contact Kitlumo|Contactar con Kitlumo|Contato com o Kitlumo|Contacter Kitlumo|Kontakt zu Kitlumo|Kitlumo से संपर्क करें
+About Kitlumo|Acerca de Kitlumo|Sobre o Kitlumo|À propos de Kitlumo|Über Kitlumo|Kitlumo के बारे में

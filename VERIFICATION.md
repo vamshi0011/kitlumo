@@ -1,0 +1,43 @@
+# Release verification
+
+Local Linux x64, Node 24, Chromium 158. This report covers the packaged source before publication.
+
+- Production compilation succeeded. The configured build supports a 240-entry sitemap. The standalone bundle omits host-specific URLs.
+- 51 logic checks cover calculations, rounding, rejection of blank or invalid input, leap days, page ranges, Unicode, UUID and password shape, and exact JSON numeric tokens.
+- All 22 tool routes were opened in Chromium. Each submitted an example and checked output state and reset. Checks included document width at 375 and 1360 pixels. Search, bookmarking, category filtering, sort and theme controls were exercised on the directory.
+- PDF tests generated input documents, reordered and merged them, and extracted pages. The suite reopened the download and inspected page widths in sequence. Image tests decoded JPEG and PNG output. The QR test decoded the downloaded PNG with a second library.
+- Malformed image and PDF bytes produced visible errors without download links.
+- Automated axe scans covering selected WCAG 2.0 / 2.1 A and AA rules reported no violations on the sampled directory states, guide index, photo tutorial, contact, merge, percentage and JSON pages. This is not an accessibility certification.
+
+Still unverified on a public host, real phones, Safari, Firefox, screen readers, or under sustained traffic. No live Lighthouse score, search ranking, revenue or complete accuracy claim is made.
+
+## Content checks for version 4
+
+The build checks 22 guides with five complete questions and answers each, 240 unique titles and descriptions, local page links, guide anchors and parseable structured data. Content counting uses whitespace-delimited words in guide headings, paragraphs, questions and answers, excluding navigation, controls, related cards and repeated labels. Each English tool guide has 496–547 words. Total 11,206. Four standalone tutorials are additional.
+
+The browser suite checks FAQ keyboard expansion for all 22 tools and horizontal fit on standalone guide and information pages at 360 and 1400 pixels. Sample host, verification tag and contact settings were checked separately. No Search Console property, real contact inbox, custom domain, public deployment, analytics or advertising has been enabled.
+
+## Version 4 performance and file checks
+
+Local Chromium, 390 by 844 viewport, 4× CPU slowdown, 80 ms simulated latency, 375,000 bytes/second download, cache disabled. Five loads per route per version using the same local server code. Median navigation loadEventEnd in milliseconds. Bytes are summed uncompressed response bodies, excluding HTTP headers. These timings do not measure file processing, production traffic, Core Web Vitals, or competitor speeds.
+
+| Route | v3 median | v4 median | v3 bytes | v4 bytes |
+|---|---:|---:|---:|---:|
+| Home | 768 | 371 | 130892 | 73713 |
+| Merge PDF | 566 | 429 | 105718 | 59829 |
+
+Homepage initial script bytes fell from 11941 to 2456. See benchmark.js for the test harness.
+
+Safety tests passed for both warning and rejection boundaries, oversized image dimensions, mobile file caps, removal of a queued PDF, JPEG and WebP drop, and cancellation. For one synthetic 680 by 500 PNG the 50, 100, 200, 500 and 1,000 KB presets produced JPEGs of 48,934, 99,154, 197,901, 458,567 and 458,567 bytes respectively. Targets are ceilings. Other inputs can fail to fit at any available quality.
+
+## Version 5 PDF release
+
+The 51 existing logic checks, 22 original browser routes and mobile boundary suite passed again. The separate search-test.js suite opened the 48 localized URLs at a 360 px viewport, checked HTML language and six links, and exercised each new task in English. It reopened PDF results to check page counts and file size and inspected Word XML, tabs, embedded images and extracted text. The compression fixture is a one-page synthetic scan with a large attachment. This does not establish legibility for real forms or guarantee compression of arbitrary inputs. An additional manual OCR smoke test using one synthetic printed phrase and digits per language returned the expected text in all six languages. The Hindi model logged two unused parameter warnings. Human translation review, phone hardware, Microsoft Word rendering and real-world OCR were not validated.
+
+A build with a test HTTPS origin generated 80 sitemap entries, language alternates and self-canonical URLs. The downloadable portable release omits absolute metadata until rebuilt with the actual origin. No public deployment or live search indexing was performed.
+
+## Version 6
+
+The current 240-page build supersedes the version 5 totals above. The configured build checks unique titles and descriptions, internal links, structured data, self-canonicals, reciprocal language alternatives and sitemap inclusion for all 240 URLs. In the portable build, the language links remain available without an origin. Internal page links across the 200 translated pages stay within the language, except intentional language switches and the shared license file.
+
+languages-test.js checks 160 additional core routes at 360 pixels wide and submits an example to each of 22 tools in each of five translated interfaces. It checks output state, five FAQ elements, decimal-comma percentage results, word count labels and viewport width. Those smoke checks do not independently verify every result or translation. The 48 PDF routes have separate coverage in search-test.js. Language quality, translated legal text and examples need fluent human review.

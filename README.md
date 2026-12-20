@@ -1,2 +1,95 @@
-# kitlumo
-Multilingual browser tools for PDFs, images, text, calculations and developer tasks. Files are processed on your device.
+# Kitlumo 6.0
+
+48 multilingual PDF task pages alongside 22 original client-side tools, one static HTML page per tool, plus a guide directory, four standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
+
+## Develop
+
+Run these commands in this directory.
+
+    npm ci
+    npm run build
+    npm run preview
+
+Open http://127.0.0.1:4173/ and rebuild after edits. Opening index.html as a local file will break routing and module workers.
+
+Run npm test for logic checks. On x64 Linux run npm run verify to rebuild and run the logic and browser suites. The latter launches packaged Chromium for trusted local test fixtures. The included GitHub workflow runs the same checks. Use a current browser with module workers, OffscreenCanvas and Intl.Segmenter.
+
+## Publish with Cloudflare Pages
+
+For automatic deployments, create a new GitHub repository and commit these source files at its root, including the lockfile and .github folder. Connect the repository to Cloudflare Pages, choose main as the production branch, no framework preset, build command npm run build and output directory dist. Set NODE_VERSION to 24. Keep development dependencies enabled during build. Set SITE_URL to your actual public HTTPS origin without a path once known, then rebuild. Without SITE_URL the generator uses CF_PAGES_URL when available. Check that preview addresses are not used as permanent canonical URLs.
+
+For a manual deployment, use the separate kitlumo-v6-cloudflare.zip with Pages Direct Upload. The ZIP contains the contents of dist at its root. Direct Upload projects require a separate new project to move to Git integration. The initial portable build intentionally omits canonical URLs and sitemap.xml until an address is known. After assigning the host, set SITE_URL to that origin in your shell, run npm run build, and upload dist again. Do not upload the source ZIP as a website.
+
+After deployment check the homepage, direct tool URLs, unknown URLs, /robots.txt and /sitemap.xml. Repeat the PDF, image, text and QR tests on real phones and Safari. Check response headers from _headers. Save the last working artifact and redeploy it if needed. Verify Search Console ownership before submitting the sitemap. Analytics or ads require separate configuration, privacy review and an updated content security policy. The contact link currently uses the maintainer's public GitHub profile.
+
+## Maintenance
+
+- catalog.js defines fields, labels, examples and route slugs. build.js renders HTML, metadata, local font assets and response headers.
+- app.js handles the directory. tool.js handles form states. worker.js processes inputs and loads file libraries on demand. engine.js holds decimal arithmetic, formatters, range parsing and validation.
+- File tools enforce the limits described below. Image dimensions are checked before and after decoding. Large files can exceed memory on phones. Use ordinary unlocked PDFs. Forms, signatures and metadata are not preserved reliably. Never treat this as a PDF sanitizer.
+- Monetary inputs accept two decimal places. Loan and growth estimates round final amounts to cents. Decimal arithmetic uses 55 significant digits internally. Word counting is whitespace-based. Age uses 1 March for leap-day birthdays in non-leap years.
+- tests.js and browser.js exercise normal cases and selected boundaries. Successful automated checks cannot guarantee all inputs, browsers or assistive technologies. See VERIFICATION.md for scope.
+- Cloudflare documentation is at https://developers.cloudflare.com/pages/get-started/direct-upload/ and https://developers.cloudflare.com/pages/get-started/git-integration/ .
+
+## Publishing and editorial settings
+
+The portable package contains 240 indexable pages plus a dedicated 404 response. The editorial content is rendered as HTML during the build. Native details elements keep answers usable with JavaScript switched off. The tool itself requires scripts. Update lessons.txt and checks.txt together, using the existing slug, four paragraphs, five question and answer pairs and a separate practical check. The build validates each guide and fails for missing material or duplicate descriptions.
+
+Build-time variables are optional. Never use login credentials here. All configured values appear in the public website.
+
+- SITE_URL is the final HTTPS origin. Rebuild on domain changes and verify the sitemap points to the preferred host. Set PRODUCTION_BRANCH if the Cloudflare production branch differs from main. The generator marks other Cloudflare branches noindex.
+- SEARCH_CONSOLE_TOKEN is the content value from the Search Console URL-prefix verification tag, without the HTML. Rebuild, check the homepage source, verify ownership and submit /sitemap.xml in Search Console. Domain properties use DNS verification instead. See https://support.google.com/webmasters/answer/9008080
+- CONTACT_EMAIL accepts a dedicated public inbox. Without it, the contact page links to the GitHub profile. Confirm that a contact method is visible there or set an inbox before launch.
+
+## Ad review
+
+This build serves no ads. A comment after the guide identifies a possible position separated from file, download and copy controls. No empty ad box or third-party request is rendered. Before adding any network, check that the published pages work without login, verify the host, document active vendors, data use and opt-outs, and implement applicable consent controls. Google requires a certified consent management platform for personalized ads in the EEA, UK and Switzerland. Update the restrictive content security policy for only the services actually selected. Keep third-party code away from private tool inputs. Reassess privacy claims if adding any external script. Re-run the tests against the resulting site.
+
+- https://support.google.com/adsense/answer/7299563
+- https://support.google.com/adsense/answer/1348695
+- https://support.google.com/adsense/answer/13554116
+
+Editorial length checks are project-specific and do not predict ad approval or search rankings.
+
+## Version 4 device safeguards
+
+The conservative profile applies when a mobile platform is detected, the browser reports at most 4 GB of device memory, or the device reports multitouch. These hints are imperfect. The profile is independent of screen width.
+
+| Rule | Conservative | Standard |
+| --- | --- | --- |
+| Combined input cap | 20 MiB | 40 MiB |
+| Warning at | 10 MiB | 25 MiB |
+| Merge queue | 10 files | 25 files |
+| Pages per source and combined output | 250 | 1,000 |
+| Image limit | 12 MP | 32 MP |
+| Longest side | 8,192 px | 16,384 px |
+
+Selection checks use the first 1,024 bytes of a PDF and up to 512 KiB of an image. Images whose headers do not establish dimensions are refused. Very large JPEG metadata may cause a valid file to be refused. PDF page counts can only be checked after parsing. Resource use can still exceed available memory. Workers are terminated on cancellation, reset, completion, navigation or a 45 second timeout. Temporary object URLs are released on changes or reset. Browser garbage collection determines when memory is reclaimed.
+
+JPEG target mode searches quality settings without rescaling. It only offers a result if the actual encoded byte length fits the requested decimal limit. Resize the original if even the lowest quality exceeds that size.
+
+Run node benchmark.js on Linux after building to sample uncached page loads. See VERIFICATION.md for the test conditions. Tests in extra.js use a synthetic mobile profile and sample data.
+
+## Localized PDF pages in version 5
+
+The 8 new tasks in six languages are linked from the homepage PDF section and have their own forms. The original 32 pages also have five translations in version 6. Edit locales.txt for task titles, summaries, interface prompts, instructions and limitations. search-pages.js renders the language switcher and cross-links. intent.js runs the conversions on demand. These are machine translations. Review terminology in each target market before promotion.
+
+For indexable production metadata, build with the public SITE_URL. Each localized URL then has a canonical pointing to itself, six reciprocal language links and an English x-default. The host-independent upload ZIP provides ordinary in-page language links until rebuilt for its final host. Verify the production sitemap contains 240 pages. See https://developers.google.com/search/docs/specialty/international/localized-versions for the format. Check real impressions by URL and country after launch. No keyword traffic, ranking or government upload requirement has been verified.
+
+New tasks accept up to 15 MiB combined, with up to 10 PDFs for merging and 250 pages total. The compression tools accept up to six pages. They pass through inputs below the selected threshold and rasterize larger pages to a new PDF. This can discard links, accessibility tags, interactive elements, attachments and digital signatures. Inspect the entire result before use. Prefer the signed original. These tools do not certify application eligibility.
+
+DOCX export uses a text layer for editable outputs, tab stops for widely spaced marksheet columns, or a picture per page in layout mode. Plain text and marksheet modes process up to 20 pages, layout up to six, mobile up to five and OCR up to three. Choose a single source page for longer files up to 250 pages. Word files are working copies. OCR and document order can be incorrect.
+
+Keep the full output folder together at the host root. The PDF reader, OCR engine, fonts and six language models load from this host only when needed. Preserve the headers for same-origin assets and WebAssembly. Model files with the .traineddata.gz extension must be served as files. Test the published OCR endpoint after hosting. This release has no ad scripts. Avoid third-party scripts in sensitive conversion workspaces.
+
+## Version 6 localization
+
+Each language has 40 pages. English core pages use the root URL, and English PDF tasks use /en/. The other languages use /es/, /pt/, /fr/, /de/ and /hi/ across the site. The 404 response includes multilingual recovery links. Third-party license notices and developer documentation retain their original language.
+
+The core page generator in international.js reads the English build with parse5, translates text and metadata, preserves option values and maps internal links. Edit translations/LANG.json for page content and translations/LANG-ui.json for tool messages. labels.txt overrides short labels in Spanish, Portuguese, French, German and Hindi order. When changing English text, update the corresponding dictionary keys in all five languages. No external translation API runs during build or in the browser.
+
+Have fluent reviewers check translations, particularly examples, numbers, privacy and terms, before public release. Some validation errors use a general localized message. File processing and language selection stay on the device. As with the English site, changing pages discards work in progress.
+
+## GitHub Pages preview
+
+Use the repository name kitlumo and select GitHub Actions in Settings → Pages. The pages.yml workflow builds a public noindex preview for /kitlumo/ on main. To regenerate this version locally, run npm ci and node pages.js. Use npm run build for a regular root-domain Cloudflare release. The noindex tag discourages indexing and does not restrict access.
