@@ -85,6 +85,8 @@ async function init() {
     ({ handle, load, cleanup } = (await import("./manager.js")).manager(api));
   else if (["edit-pdf", "repair-pdf", "scan-to-pdf"].includes(id))
     ({ handle, load, cleanup } = (await import("./paper.js")).paper(api));
+  else if (["office-export", "searchable-pdf"].includes(id))
+    ({ handle, load, cleanup } = (await import("./office.js")).office(api));
   else throw Error("Unsupported");
 }
 form.oninput = (e) => {

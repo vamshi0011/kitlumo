@@ -86,6 +86,46 @@ try {
   await run();
   await go("scan-to-pdf", [pic, pic]);
   await run();
+  await go("office-export");
+  await run("xlsx");
+  await p.locator("#workbench select").first().selectOption("pptx");
+  await run("pptx");
+  await p.locator("#workbench select").first().selectOption("docx");
+  await run("docx");
+  const scan = await p.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 850;
+    c.height = 480;
+    const g = c.getContext("2d");
+    g.fillStyle = "white";
+    g.fillRect(0, 0, 850, 480);
+    g.fillStyle = "black";
+    g.font = "64px Arial";
+    g.fillText("Hello World 123", 65, 218);
+    return c.toDataURL();
+  });
+  const mixed = await PDFDocument.load(pdf.buffer);
+  mixed
+    .getPage(1)
+    .drawImage(await mixed.embedPng(scan), {
+      x: 0,
+      y: 0,
+      width: 600,
+      height: 360,
+    });
+  await go("searchable-pdf", {
+    ...pdf,
+    buffer: Buffer.from(await mixed.save()),
+  });
+  const recognized = await run();
+  await go("office-export", { ...pdf, buffer: recognized });
+  const sheet = await run("xlsx");
+  const workbook = new (await import("exceljs")).default.Workbook();
+  await workbook.xlsx.load(sheet);
+  assert.match(
+    workbook.worksheets[1].getSheetValues().flat().join(" "),
+    /Hello/i,
+  );
   assert.deepEqual(errors, []);
 } finally {
   await b.close();
