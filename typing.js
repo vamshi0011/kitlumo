@@ -270,7 +270,7 @@ function complete() {
     t("Correct characters") + " · " + right + " / " + typed.length,
     t("Seconds") + " · " + sec.toFixed(sec < 1 ? 2 : 1),
   ].join("\n");
-  retry.focus({ preventScroll: true });
+  viewport.focus({ preventScroll: true });
 }
 function tick() {
   const sec = elapsed();

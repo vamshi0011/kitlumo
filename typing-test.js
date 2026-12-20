@@ -82,6 +82,12 @@ try {
       new RegExp("Seconds · " + seconds + "\\.0"),
     );
     assert.equal(await box.evaluate((n) => n.readOnly), true);
+    await p.keyboard.press("Space");
+    assert.equal(
+      await box.evaluate((n) => n.readOnly),
+      true,
+      "Trailing space must not reset the score",
+    );
     await reset();
   }
   assert.deepEqual(errors, []);
