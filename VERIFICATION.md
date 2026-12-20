@@ -1,5 +1,9 @@
 # Release verification
 
+## Version 17.1
+
+The typing suite checks all twenty localized samples at a narrow width. It verifies correction, auto scrolling, switching passages, reset, speed and all three countdown lengths using the browser clock. A speed estimate appears after one second.
+
 ## Version 17
 
 Run npm run verify with Node 24. The regression suite covers ambiguous upload requirements, file count errors, unreadable PDFs and a scanned score beneath selectable text. It checks for exactly one heading and one score in both DOCX paths and a spreadsheet readback of the searchable PDF. The build checks 88 additional English guides with individual questions and shared troubleshooting advice. Physical device and Office rendering checks remain separate.

@@ -44,7 +44,7 @@ export function renderNine({ page, back, badge, save, all }) {
           )
           .join(
             "",
-          )}</aside></div></section><script type="module" src="/nine.js"></script>`,
+          )}</aside></div></section><script type="module" src="/${id==="typing-test"?"typing":"nine"}.js"></script>`,
     );
   }
 }

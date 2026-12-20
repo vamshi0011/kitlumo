@@ -43,7 +43,7 @@ const write = (name, body) => writeFileSync("dist/" + name, body);
 const bundle = await build({
   metafile: true,
   entryPoints: [
-    "avif-worker.js","lab.js","lab.css","nine.js","heic-worker.js","studio.js","features.js","extras.css",
+    "avif-worker.js","lab.js","lab.css","nine.js","typing.js","typing.css","heic-worker.js","studio.js","features.js","extras.css",
     "intent.js",
     "intent.css",
     "app.js",
@@ -202,7 +202,7 @@ checkGuides(pages)
 for(const path of [...pages,"/404.html"]){
  const file=path==="/404.html"?"404.html":path.slice(1)+"index.html"
  const html=appendGuide(path,readFileSync("dist/"+file,"utf8"))
- write(file,html.replace("<footer",'<aside data-ad-slot="after-content" hidden></aside><footer').replace("</head>",labLabels(html)+extraLabels(html.match(/<html lang="(.*?)"/)[1],html.includes("nineForm"))+'<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/extras.css"><script type="module" src="/features.js"></script></head>'))
+ write(file,html.replace("<footer",'<aside data-ad-slot="after-content" hidden></aside><footer').replace("</head>",(html.includes('/typing.js"')?'<link rel="stylesheet" href="/typing.css">':"")+labLabels(html)+extraLabels(html.match(/<html lang="(.*?)"/)[1],html.includes("nineForm"))+'<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/extras.css"><script type="module" src="/features.js"></script></head>'))
 }
 write("sw.js",readFileSync("sw.js","utf8").replace("BUILD_ID",process.env.GITHUB_SHA||Date.now().toString()))
 write(

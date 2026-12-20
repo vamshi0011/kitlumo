@@ -57,10 +57,6 @@ const group = (title = "") => {
 };
 const cap = () => number("cap", "Maximum KB", 100, 5, 5000);
 let action = "Run tool",
-  timer,
-  start,
-  typing,
-  sample,
   mode,
   operation,
   target,
@@ -317,33 +313,6 @@ if(!world)switch (id) {
     }
     break;
   }
-  case "typing-test":
-    sample = t(
-      "The first light of morning fell across the little garden. A bicycle rolled past the gate and a bird landed on the wall. I opened my notebook and began to write about the quiet street.",
-    );
-    el("div", sample, "nNote");
-    typing = field("passage", "Type the passage here", "textarea", "", {
-      rows: 5,
-      spellcheck: false,
-      maxLength: sample.length,
-    });
-    typing.onpaste = typing.ondrop = (e) => e.preventDefault();
-    typing.oninput = () => {
-      if (!start && typing.value) {
-        start = performance.now();
-        timer = setInterval(
-          () =>
-            (status.textContent =
-              Math.floor((performance.now() - start) / 1000) +
-              " " +
-              t("Seconds")),
-          250,
-        );
-      }
-      if (typing.value.length === sample.length) form.requestSubmit();
-    };
-    action = "Finish";
-    break;
   default:
     file("source", "Choose files");
 }
@@ -359,7 +328,7 @@ if (form.querySelector("[type=file]"))
   );
 const actions = el("div", "", "nActions"),
   submit = el("button", action, "nBtn", actions),
-  clear = el("button", typing ? "Start over" : "Clear", "nBtn", actions);
+  clear = el("button", "Clear", "nBtn", actions);
 submit.type = "submit";
 submit.disabled = !ready;
 clear.type = "reset";
@@ -369,12 +338,6 @@ form.oninput = () => {
 form.onreset = () => {
   reset();
   selection++;
-  if (typing) {
-    clearInterval(timer);
-    start = 0;
-    typing.readOnly = false;
-    submit.disabled = false;
-  }
   if (smart) {
     operation.replaceChildren();
     ready = false;
@@ -386,35 +349,6 @@ form.onreset = () => {
 async function execute(a, files) {
  if(world)return world(a,files)
   switch (id) {
-    case "typing-test": {
-      if (!start) throw Error();
-      clearInterval(timer);
-      const sec = Math.max(0.01, (performance.now() - start) / 1000),
-        chars = Array.from(typing.value),
-        ref = Array.from(sample),
-        right = chars.filter((x, i) => x === ref[i]).length;
-      typing.readOnly = true;
-      return {
-        text:
-          t("Words per minute") +
-          " · " +
-          ((right * 12) / sec).toFixed(1) +
-          "\n" +
-          t("Accuracy") +
-          " · " +
-          ((100 * right) / chars.length).toFixed(1) +
-          "%\n" +
-          t("Correct characters") +
-          " · " +
-          right +
-          " / " +
-          chars.length +
-          "\n" +
-          t("Seconds") +
-          " · " +
-          sec.toFixed(1),
-      };
-    }
     case "scientific-calculator":
       problem = "Check the expression, angle mode or number range.";
       return { text: "= " + calculate(a.expression, a.angle === "deg") };
@@ -518,6 +452,5 @@ form.onsubmit = async (e) => {
     run = false;
     form.inert = false;
     bar.hidden = true;
-    if (typing?.readOnly) submit.disabled = true;
   }
 };

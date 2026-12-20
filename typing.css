@@ -1,0 +1,396 @@
+.nine .nGrid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.nine .nWork {
+  box-shadow: 0 16px 44px #30220d09;
+  padding: clamp(16px, 3vw, 32px);
+}
+.nine aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  column-gap: 8%;
+  padding: 20px 28px;
+}
+.nine aside p {
+  grid-row: 1/5;
+  margin: 0;
+  align-self: center;
+}
+.nine aside h2,
+.nine aside a {
+  grid-column: 2;
+  margin: 0;
+}
+.nine aside a {
+  padding: 6px 0;
+}
+#nineForm {
+  gap: 22px;
+}
+#nineForm svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.ttTop,
+.ttModes,
+.ttActions,
+.ttProgress,
+.ttStat span,
+#nineForm button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ttTop,
+.ttActions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.ttModes {
+  background: var(--soft);
+  border-radius: 13px;
+  gap: 2px;
+  padding: 4px;
+  max-width: 100%;
+}
+.ttModes button,
+.ttShuffle {
+  border: none;
+  color: var(--muted);
+  padding: 10px 17px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ttModes button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow:
+    0 1px 5px #2920101c,
+    0 0 0 1px var(--line);
+}
+.ttModes button:not(:disabled):hover,
+.ttShuffle:hover {
+  color: var(--link);
+}
+#nineForm button:disabled {
+  cursor: default;
+}
+#nineForm [aria-pressed="true"]:disabled {
+  opacity: 1;
+}
+.ttStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0;
+}
+.ttStat {
+  padding-inline: clamp(5px, 4vw, 48px);
+  min-width: 0;
+}
+.ttStat + .ttStat {
+  border-inline-start: 1px solid var(--line);
+}
+.ttStat span {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.ttStat svg {
+  color: var(--link);
+}
+.ttStat strong {
+  display: block;
+  letter-spacing: -0.045em;
+  font-size: clamp(24px, 4vw, 40px);
+  line-height: 1.3;
+  margin-top: 6px;
+  direction: ltr;
+  text-align: start;
+}
+[dir="rtl"] .ttStat strong {
+  text-align: right;
+}
+.ttStage {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  min-width: 0;
+  cursor: text;
+  padding: clamp(14px, 2.6vw, 30px);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.ttStage:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.ttViewport {
+  font-size: clamp(20px, 2.3vw, 27px);
+  height: 5.4em;
+  position: relative;
+  overflow: hidden;
+}
+.ttTrack {
+  white-space: pre-wrap;
+  line-height: 1.8;
+  font-weight: 550;
+  transition: transform 0.22s ease-out;
+  position: relative;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.ttWord.current {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  border-radius: 5px;
+  box-decoration-break: clone;
+}
+.ttTrack .hit {
+  color: #087457;
+}
+.ttTrack .miss {
+  background: #ffe4e2;
+  color: #ad1924;
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+.dark .ttTrack .hit {
+  color: #65e5b3;
+}
+.dark .ttTrack .miss {
+  background: #612a33;
+  color: #ffb8bb;
+}
+.ttTrack .caret {
+  border-inline-start: 3px solid var(--accent);
+  margin-inline-end: -3px;
+}
+.ttStage:focus-within .caret {
+  animation: ttBlink 1.15s steps(2, end) infinite;
+}
+@keyframes ttBlink {
+  75% {
+    border-color: transparent;
+  }
+}
+#nineForm .ttInput {
+  display: block;
+  resize: none;
+  overflow: auto hidden;
+  scrollbar-width: none;
+  white-space: pre;
+  margin-top: 20px;
+  background: var(--surface);
+  padding: 14px 16px;
+  font:
+    500 clamp(17px, 1.6vw, 20px)/1.6 Manrope,
+    Arial,
+    sans-serif;
+  caret-color: var(--accent);
+}
+#nineForm .ttInput::placeholder {
+  opacity: 1;
+  color: var(--muted);
+}
+#nineForm .ttInput:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.ttInput:read-only {
+  display: none !important;
+}
+.ttProgress {
+  gap: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ttProgress progress {
+  margin: 0;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  background: var(--soft);
+  min-width: 0;
+}
+.ttProgress progress::-webkit-progress-bar {
+  background: var(--soft);
+  border-radius: 5px;
+}
+.ttProgress progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 5px;
+  transition: width 0.18s;
+}
+.ttProgress progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 5px;
+}
+.ttActions button {
+  justify-content: center;
+  min-height: 46px;
+}
+.ttActions button[type="submit"] {
+  padding-inline: 32px;
+}
+.ttActions button[type="submit"]:disabled {
+  display: none !important;
+}
+#nOut [role="status"]:not(:empty) {
+  border-inline-start: 4px solid #14996e;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+.ttSr {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+@media (max-width: 660px) {
+  .nine .nGrid {
+    margin-top: 14px;
+  }
+  .nine aside {
+    display: block;
+    padding: 18px;
+  }
+  .nine aside h2 {
+    margin: 18px 0 6px;
+  }
+  .nine .nWork {
+    padding: 14px;
+  }
+  #nineForm {
+    gap: 15px;
+  }
+  .ttStat {
+    padding-inline: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ttStat:first-child {
+    padding-inline-start: 0;
+  }
+  .ttStat:last-child {
+    padding-inline-end: 0;
+  }
+  .ttStat span {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .ttStat strong {
+    font-size: clamp(19px, 5.5vw, 28px);
+  }
+  .ttModes button,
+  .ttShuffle {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+  .ttModes {
+    flex: 1;
+    justify-content: space-between;
+  }
+  #nineForm .ttStat svg {
+    display: none;
+  }
+  #nineForm .ttShuffle {
+    font-size: 0;
+    padding: 10px;
+    gap: 0;
+  }
+  .ttStage {
+    padding: 12px;
+  }
+  #nineForm .ttInput {
+    margin-top: 10px;
+    padding: 10px;
+  }
+  .ttActions button[type="submit"],
+  .ttActions button[type="reset"] {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .ttTop {
+    gap: 3px;
+  }
+}
+@media (max-width: 385px) {
+  .ttModes button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .ttStage {
+    padding: 9px;
+  }
+  .ttViewport {
+    font-size: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ttTrack,
+  .ttStage,
+  .ttProgress progress::-webkit-progress-value {
+    transition: none;
+  }
+  .ttStage:focus-within .caret {
+    animation: none;
+  }
+}
+.ttStage.review {
+  cursor: auto;
+}
+.ttStage.review .ttViewport {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.ttStage.review .ttTrack {
+  transition: none;
+}
+.ttStat strong {
+  overflow-wrap: normal;
+  font-size: clamp(20px, 3.7vw, 40px);
+}
+#nineForm .ttProgress progress {
+  margin: 0;
+}
+#nineForm .ttProgress span {
+  white-space: normal;
+  flex-shrink: 0;
+  max-width: 65%;
+}
+@media (max-width: 660px) {
+  .ttStat strong {
+    font-size: clamp(17px, 5.3vw, 28px);
+  }
+  #nineForm .ttProgress span {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ttTrack,
+  .ttStage {
+    transition: none;
+  }
+}
