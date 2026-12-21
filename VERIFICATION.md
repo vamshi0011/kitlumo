@@ -1,5 +1,11 @@
 # Release verification
 
+## Version 19 QA update
+
+After building, run `node quality-test.js` to verify generated page structure, local references and IDs. Chromium visits each English tool route and the localized home, typing, CGPA and Office screens at 320, 390, 768 and 1366 CSS pixels. The layout check measures horizontal page overflow. Separate interactions cover the Telugu mobile search shortcut and a 13-page PDF, including format limits, cancellation, retry and malformed input. Run `npm test` for date validation and upload requirements, including 4,996 decimal MB conversions and grouped or fractional dimensions.
+
+The conservative Office profile allows 50 spreadsheet pages and 12 pages for other exports. The standard profile allows 250 and 45 respectively. The automated profile is simulated. Check memory use on physical Android and iOS devices separately.
+
 ## Version 19
 
 Run `node release-test.js` after the build. It exercises search, file input, format changes and downloads in Chromium using a 390px viewport. It checks ODT and EPUB archive contents, XML parsing, RTF page breaks, CSV quoting and formula protection, rendered SVG pixels, scan errors and local counters. This is a structural and interaction check. It cannot certify Office or e-reader rendering, accessibility conformance, or physical phone performance.

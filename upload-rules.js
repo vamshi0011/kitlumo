@@ -2,10 +2,17 @@
 export function uploadRule(raw, kind) {
   const s = raw.normalize("NFKC").trim().toLowerCase();
   if (!s || s.length > 2048) return;
+  // Never interpret a decimal or a grouped dimension as a smaller integer.
+  if (/\d\s*(?:to|through|…|—)\s*\d|\d\s+\d{3}\s*(?:px\s*)?[×x]|[×x]\s*\d+\s+\d{3}\b|\b(?:dpi|ppi)\b/u.test(s))
+    return;
   const sizes = [
-    ...s.matchAll(/(?:^|[^\d.,+-])(\d+(?:[.,]\d+)?)\s*(kb|mb)\b/g),
+    ...s.matchAll(/(?:^|[^\p{L}\p{N}_.,+-])(\d+(?:[.,]\d+)?)\s*(kb|mb)\b/gu),
   ];
-  const dims = [...s.matchAll(/\b(\d+)\s*(?:px)?\s*[×x]\s*(\d+)\s*(?:px)?/g)];
+  // An unparsed size must not silently become a dimensions-only instruction.
+  if ((s.match(/(?:kb|mb)\b/g) || []).length !== sizes.length) return;
+  const dims = [...s.matchAll(
+    /(?:^|[^\p{L}\p{N}_.,+-])(\d+)\s*(?:px|pixels?)?\s*[×x]\s*(\d+)(?![\p{N}_]|[.,]\d)(?:\s*(?:px|pixels?)\b|(?![\p{L}]))/gu,
+  )];
   const bounds = s.replace(
     /(?:must not|cannot|can't|should not|do not|not to) exceed\b|\b(?:file|pdf|photo|size|image) exceeds\b|\bno more than\b/g,
     "maximum",
@@ -21,10 +28,12 @@ export function uploadRule(raw, kind) {
   const [, amount = "", unit] = sizes[0] || [];
   if (amount && (/^[1-9]\d*[,]\d{3}$/.test(amount) || amount.length > 14))
     return;
-  const kb = amount
-    ? Number(amount.replace(",", ".")) * (unit === "mb" ? 1000 : 1)
-    : 0;
-  if (!Number.isInteger(kb) || (amount && kb === 0)) return;
+  // Decimal MB to integer KB without binary floating point rounding.
+  const [whole, fraction = ""] = amount.split(/[.,]/);
+  const digits = unit === "mb" ? 3 : 0;
+  if (/[1-9]/.test(fraction.slice(digits))) return;
+  const kb = Number(whole + fraction.slice(0, digits).padEnd(digits, "0"));
+  if (amount && kb === 0) return;
   const [, w, h] = dims[0] || [];
   if (kind === "pdf") {
     if (w || kb < 5 || kb > 200000 || /photo|jpe?g|image/.test(s)) return;
