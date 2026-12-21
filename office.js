@@ -41,7 +41,11 @@ const others = {
   vie: "Tiếng Việt",
 };
 const asset = (name) => new URL(name, import.meta.url).href;
-export function office({ fields, id }) {
+function pageLimit(mode) {
+  if (mode === "xlsx") return small ? 50 : 250;
+  return small ? 12 : 45;
+}
+export function office({ fields, id, showLimit }) {
   const search = id === "searchable-pdf",
     format = search
       ? null
@@ -63,6 +67,7 @@ export function office({ fields, id }) {
   if (format) {
     const hint = el(fields, "small");
     format.onchange = () => {
+      showLimit(pageLimit(format.value));
       lang.parentNode.hidden = format.value !== "docx";
       hint.hidden = !["csv", "odt", "rtf", "epub", "svg"].includes(
         format.value,
@@ -80,10 +85,7 @@ export function office({ fields, id }) {
     async handle([f], { result, progress, signal, download }) {
       const mode = format?.value || "pdf";
       if (search) await guard(f);
-      const doc = await documentPDF(
-        f,
-        mode === "xlsx" ? (small ? 50 : 250) : small ? 12 : 45,
-      );
+      const doc = await documentPDF(f, pageLimit(mode));
       if (["csv", "odt", "rtf", "epub", "svg"].includes(mode)) {
         try {
           const { convert } = await import("./export-formats.js");
@@ -171,6 +173,7 @@ export function office({ fields, id }) {
                 words,
                 text: combined,
               } = await recognizePage(worker, p, c, native);
+              signal.throwIfAborted();
               const scan = data.text.trim();
               if (scan && search && !words.length) fail(verifyErr);
               text = combined;

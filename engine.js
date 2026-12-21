@@ -10,7 +10,14 @@ export function validate([name, type, max, , integer], v) {
     check(type.split(",").includes(v), "Invalid choice.");
     return v;
   }
-  if (["area", "text", "date"].includes(type)) return v;
+  if (type === "date") {
+    const parsed = new Date(v + "T00:00:00Z");
+    check(/^\d{4}-\d{2}-\d{2}$/.test(v) && !v.startsWith("0000") &&
+      Number.isFinite(+parsed) && parsed.toISOString().slice(0, 10) === v,
+      "Enter " + name.toLowerCase() + ".");
+    return v;
+  }
+  if (["area", "text"].includes(type)) return v;
   v = String(v).trim();
   check(
     /^[+-]?(?:\d{1,16}(?:\.\d{0,12})?|\.\d{1,12})$/.test(v),

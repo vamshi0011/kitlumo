@@ -452,7 +452,7 @@ html:not([lang=en]) .title{flex-wrap:nowrap}
 .nNav{display:flex;position:fixed;inset:auto 0 0;z-index:9;background:var(--surface);border-top:1px solid var(--line);padding:5px 5px calc(5px + env(safe-area-inset-bottom));gap:3px;justify-content:space-evenly}
 .nNav a{flex:1;min-width:0;text-decoration:none;font-size:11px;font-weight:750;display:grid;justify-items:center;gap:3px;padding:6px 1px;overflow-wrap:anywhere;text-align:center}
 .nNav a:hover,.nNav a:focus{color:var(--link)}
-body:has(.nNav){padding-bottom:calc(93px + env(safe-area-inset-bottom))}
+body:has(.nNav){padding-bottom:calc(var(--nav-space, 93px) + env(safe-area-inset-bottom))}
 body:has(input:focus,textarea:focus) .nNav{display:none}
 html{scroll-padding-bottom:100px}
 .nFast{font-size:13px}

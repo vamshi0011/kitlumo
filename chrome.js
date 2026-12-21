@@ -42,10 +42,12 @@ export function polish({ home, historyOn, count, t, el }) {
   const link = nav.children[1].cloneNode(true);
   const search = $("#search");
   link.href = new URL("#search", home);
-  link.lastChild.textContent = search?.getAttribute("aria-label") || t("Tools");
+  link.lastChild.textContent = search?.getAttribute("aria-label") ||
+    $(".klFoot").dataset.searchLabel || t("Tools");
   link
     .querySelector("path")
     .setAttribute("d", "M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0M15 15l6 6");
+  nav.children[0].after(link);
   if (search) {
     link.onclick = (e) => {
       e.preventDefault();
@@ -53,7 +55,12 @@ export function polish({ home, historyOn, count, t, el }) {
       search.scrollIntoView({ block: "start" });
     };
     if (location.hash === "#search") link.click();
-    nav.children[0].after(link);
+  }
+  // Localized labels can wrap. Keep the bottom row of controls reachable.
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      document.body.style.setProperty("--nav-space", (nav.offsetHeight + 22) + "px");
+    }).observe(nav);
   }
   const counter = $("#klClicks");
   function sync() {

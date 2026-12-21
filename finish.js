@@ -174,8 +174,9 @@ export function finish(html, icon) {
       icon("Layers", 18) +
       count +
       "</span></div>";
+    const searchLabel = home.match(/<input[^>]*type="search"[^>]*aria-label="([^"]+)"/)?.[1] || heading;
     const footer =
-      '<div class="wrap klFoot"><div class="klIdentity">$1<p>' +
+      '<div class="wrap klFoot" data-search-label="' + searchLabel + '"><div class="klIdentity">$1<p>' +
       statement +
       '</p><button class="klLanguage" type="button">' +
       icon("Globe", 16) +

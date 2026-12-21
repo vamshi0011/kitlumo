@@ -305,7 +305,7 @@ footer .wrap.klBottom {
 }
 @media (max-width: 720px) {
   body:has(.nNav) {
-    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--nav-space, 84px) + env(safe-area-inset-bottom));
   }
   body .nNav {
     width: min(94%, 480px);

@@ -36,16 +36,20 @@ const pagesByTool = {
   "searchable-pdf": [12, 45],
 };
 const pages = pagesByTool[id]?.[small ? 0 : 1];
-const note = el(
-  form,
-  "small",
-  tr("Limit") +
+const note = el(form, "small");
+function showLimit(pageCap = pages) {
+  note.textContent =
+    tr("Limit") +
     " · " +
     max +
     " MB" +
     (multi ? " · 10 " + tr("Choose files") : "") +
-    (pages ? " · " + tr("Pages") + " ≤ " + pages : ""),
-);
+    (pageCap ? " · " + tr("Pages") + " ≤ " + pageCap : "");
+}
+showLimit();
+note.setAttribute("aria-live", "polite");
+status.setAttribute("role", "status");
+status.setAttribute("aria-atomic", "true");
 const notice = el(form, "small", "", "note15");
 const fields = el(form, "div", "", "stack");
 let sourceJob,
@@ -60,6 +64,8 @@ const reset = () => {
   for (const url of urls) URL.revokeObjectURL(url);
   urls = [];
   result.replaceChildren();
+  result.removeAttribute("aria-busy");
+  run.textContent = tr("Run");
   status.replaceChildren();
 };
 function error(e) {
@@ -98,6 +104,7 @@ const api = {
   form,
   run,
   note,
+  showLimit,
   reset,
   error,
   buttons,
@@ -166,7 +173,7 @@ pick.onchange = async () => {
 form.onsubmit = async (e) => {
   e.preventDefault();
   const files = [...pick.files];
-  if (run.disabled) return;
+  if (run.disabled || !handle) return;
   reset();
   const key = (job = new AbortController());
   key.running = true;
@@ -182,7 +189,11 @@ form.onsubmit = async (e) => {
     bar.value = n;
     msg.textContent = tr("Processing") + " · " + Math.round(n) + "%";
   };
-  const download = (blob, name, parent = result) => {
+  // Each attempt owns its own DOM. Late callbacks can only write to
+  // a detached node after cancellation or a file change.
+  result.setAttribute("aria-busy", "true");
+  const output = el(result, "div", "", "stack");
+  const download = (blob, name, parent = output) => {
     signal.throwIfAborted();
     if (!blob?.size) fail(verifyErr);
     const a = el(
@@ -197,18 +208,22 @@ form.onsubmit = async (e) => {
   };
   try {
     progress(0);
-    await handle(files, { ...api, signal, progress, download });
+    await handle(files, { ...api, result: output, signal, progress, download });
     if (!signal.aborted) {
       progress(100);
       msg.textContent = tr("Ready");
     }
   } catch (e) {
     if (!signal.aborted) {
+      output.remove();
+      for (const url of urls) URL.revokeObjectURL(url);
+      urls = [];
       error(e);
       run.textContent = tr("Retry");
     }
   } finally {
     if (job === key) {
+      result.removeAttribute("aria-busy");
       key.running = false;
       busy(false);
     }
