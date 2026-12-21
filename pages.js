@@ -25,3 +25,4 @@ for (const path of pages) {
   writeFileSync(file, html);
 }
 writeFileSync("dist/.nojekyll", "");
+await import("./device-test/build.js"); // Remove this line to retire the temporary page.

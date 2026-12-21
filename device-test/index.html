@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Device check · Kitlumo</title>
+<link rel="stylesheet" href="screen.css">
+<script defer src="run.js"></script>
+</head><body>
+<header><a href="../"><img alt="" src="../mark.svg" width="26" height="26">Kitlumo</a><span>Device check</span></header>
+<main>
+<h1>Test this phone</h1>
+<p>Check Kitlumo in this browser using generated samples. No personal files needed. Keep this tab open while the tests run.</p>
+<section class="panel">
+<div id="device"></div>
+<div class="line"><strong id="status" role="status">Ready</strong><span id="score"></span></div>
+<progress id="progress" max="1" value="0" aria-label="Checks completed"></progress>
+<button id="start">Run All Tests</button>
+<button id="stop" hidden>Stop tests</button>
+<noscript>Enable JavaScript to run these checks.</noscript>
+</section>
+<ol id="list"></ol>
+<section class="panel" id="manual" hidden>
+<h2>Check the saved file</h2>
+<p>Save the sample PDF, then open it in Downloads or Files. Check that it shows two pages marked A and B in order.</p>
+<a class="button" id="sample" download="kitlumo-check.pdf">Save sample PDF</a>
+<div class="actions"><button id="good" disabled>Opened correctly</button><button id="bad" disabled>Had trouble</button></div>
+<small id="confirm" role="status">Not checked</small>
+</section>
+<section class="panel" hidden id="report">
+<h2>Your report</h2>
+<p>Review the details before sharing. Copy the report into your chat or attach the text file.</p>
+<textarea id="text" readonly aria-label="Test report" rows="9"></textarea>
+<div class="actions"><button id="copy">Copy report</button><a class="button" id="save" download="kitlumo-report.txt">Save report</a></div>
+<small id="note" role="status"></small>
+</section>
+<footer>Results stay in this tab unless you share them. Opening tools may update your recent tools if history is enabled. Timings include loading and depend on the network. This temporary page is public to anyone with the link.</footer>
+</main></body></html>

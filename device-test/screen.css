@@ -1,0 +1,18 @@
+:root{color-scheme:light dark;--bg:#faf9f6;--card:white;--ink:#20201e;--mute:#5c5b57;--edge:#deddd8;--accent:#c03c08;--success:#08705b;--error:#ad2727}
+@media(prefers-color-scheme:dark){:root{--bg:#171817;--card:#20221f;--ink:#faf9f6;--mute:#c3c4bf;--edge:#464841;--accent:#ff985c;--success:#6adebc;--error:#ff9393}}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:660px;padding:0 18px 48px;overflow-wrap:anywhere}
+header,.line,.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge);padding:20px 0;font-size:14px;color:var(--mute)}
+header a{color:var(--ink);display:flex;align-items:center;gap:6px;text-decoration:none;letter-spacing:-1px;font-size:23px;font-weight:800}
+h1{font-size:clamp(32px,8vw,48px);letter-spacing:-.05em;line-height:1.1;margin:32px 0 12px}h2{margin:0;font-size:21px}
+p,small,footer,#device,li span{color:var(--mute)}p{margin:8px 0 18px}
+.panel{background:var(--card);border:1px solid var(--edge);border-radius:20px;padding:18px;margin:18px 0}
+footer,#device,li span,small{font-size:14px}#device{margin-bottom:12px}
+progress{display:block;width:100%;height:10px;accent-color:var(--accent);margin:12px 0 20px}
+button,.button{font:inherit;font-weight:650;cursor:pointer;text-align:center;display:block;background:var(--ink);color:var(--card);border-radius:13px;min-height:48px;padding:12px 10px;border:0;text-decoration:none;width:100%}
+button:active,.button:active{transform:translateY(1px)}button:disabled{opacity:.6;cursor:default}
+.actions{margin:12px 0}.actions>*{flex:1 1 134px}.actions>:last-child,#stop{background:var(--bg);border:1px solid var(--edge);color:var(--ink)}
+#start{background:var(--accent);color:var(--card)}[hidden]{display:none!important}
+ol{list-style:none;padding:0}li{padding:13px 0;border-bottom:1px solid var(--edge);display:grid;grid-template-columns:1fr auto;gap:4px 10px}li span{grid-column:1/-1}li b{font-size:14px;color:var(--mute)}li[data-state=Pass] b{color:var(--success)}li[data-state=Fail] b{color:var(--error)}
+textarea{background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:10px;width:100%;font-size:16px;padding:10px;resize:vertical}
+iframe{position:fixed;top:0;left:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;z-index:-1}
