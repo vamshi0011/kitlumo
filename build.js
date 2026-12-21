@@ -1,3 +1,4 @@
+import {pageAssets} from "./entry-assets.js"
 import {finish} from "./finish.js"
 import {glyphs} from "./icons19.js"
 import {checkGuides,appendGuide} from "./tool-guides.js"
@@ -201,10 +202,11 @@ renderStudio({page,save,badge,back,icon});
 publish({ origin, preview, write, pages, brand, icon });
 expand({origin,write,pages,icon})
 checkGuides(pages)
+const assetLinks = pageAssets(bundle.metafile.outputs)
 for(const path of [...pages,"/404.html"]){
  const file=path==="/404.html"?"404.html":path.slice(1)+"index.html"
  const html=finish(appendGuide(path,readFileSync("dist/"+file,"utf8")),icon)
- write(file,html.replace("<footer",'<aside data-ad-slot="after-content" hidden></aside><footer').replace("</head>",(html.includes('/typing.js"')?'<link rel="stylesheet" href="/typing.css">':"")+labLabels(html)+extraLabels(html.match(/<html lang="(.*?)"/)[1],html.includes("nineForm"))+'<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/extras.css"><script type="module" src="/features.js"></script></head>'))
+ write(file,assetLinks(html.replace("<footer",'<aside data-ad-slot="after-content" hidden></aside><footer').replace("</head>",(html.includes('/typing.js"')?'<link rel="stylesheet" href="/typing.css">':"")+labLabels(html)+extraLabels(html.match(/<html lang="(.*?)"/)[1],html.includes("nineForm"))+'<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/extras.css"><script type="module" src="/features.js"></script></head>')))
 }
 write("sw.js",readFileSync("sw.js","utf8").replace("BUILD_ID",process.env.GITHUB_SHA||Date.now().toString()))
 write(

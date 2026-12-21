@@ -235,4 +235,12 @@ init()
     pick.disabled = run.disabled = false;
     if (pick.files.length) return pick.onchange();
   })
-  .catch(error);
+  .catch(() => {
+    // Initialization failed before file selection. Retry with a fresh document
+    // instead of reusing a failed import from the current module map.
+    run.hidden = true;
+    pick.parentNode.hidden = true;
+    status.className = "warning15";
+    status.textContent = document.querySelector("h1").textContent + " · ⚠";
+    button(buttons, "Retry", () => location.reload());
+  });

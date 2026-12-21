@@ -13,6 +13,7 @@ for (const file of files) {
   if (!file.endsWith(".html")) continue;
   pages++;
   const html = readFileSync("dist/" + file, "utf8");
+  assert(!/src="\/(?:app|features|lab|tool|nine|studio|typing|intent)\.js"/.test(html), file);
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, new Set(ids).size, "Duplicate ID in " + file);
   for (const tag of [/<h1\b/g, /<title>/g, /name="description"/g]) {
@@ -106,6 +107,28 @@ try {
   assert.equal(await p.locator("#results > *").count(), 0);
   assert.equal(await p.locator("#results").getAttribute("aria-busy"), null);
   assert.deepEqual(errors, []);
+  // Simulate one missing lazy chunk during a rollout, independently of the
+  // normal test context and its offline cache.
+  const fresh = await browser.newPage({ baseURL: origin, serviceWorkers: "block" });
+  await fresh.route("**/manager-*.js", route => route.abort(), { times: 1 });
+  await fresh.goto("/upload-error-fixer/");
+  const retry = fresh.getByRole("button", { name: "Retry" });
+  await retry.waitFor({timeout: 10000});
+  assert(!/https?:/.test(await fresh.innerText("#diagnosis")));
+  await retry.click();
+  await fresh.waitForSelector("#workbench textarea");
+  await fresh.fill("textarea", "Photo 1,200x800");
+  await fresh.locator("form select").selectOption("photo");
+  await fresh.click("#workbench [type=submit]");
+  await fresh.waitForSelector("#diagnosis.warning15");
+  assert.equal(await fresh.locator("#results a").count(), 0);
+  await fresh.fill("textarea", "Photo 300x400 px under 100 KB");
+  await fresh.click("#workbench [type=submit]");
+  await fresh.waitForSelector("#results a");
+  const link = new URL(await fresh.locator("#results a").getAttribute("href"), fresh.url());
+  assert.deepEqual(Object.fromEntries(link.searchParams), { w: "300", h: "400", kb: "100" });
+  await fresh.close();
+  console.log("Failed module recovery and photo target checks passed");
   console.log("Mobile navigation, page limits, cancellation, retry and stale result checks passed");
 } finally {
   await browser.close();
