@@ -63,6 +63,28 @@ try {
   await go("compress-pdf");
   await run();
   assert.equal(await p.locator("#results canvas").count(), 2);
+  const pageNumber = p.locator("#results input[type=number]").first();
+  for (const n of [2, 1, 2]) {
+    await pageNumber.fill(String(n));
+    await pageNumber.press("Tab");
+  }
+  await p.waitForFunction(() => {
+    const panels = [...document.querySelectorAll("#results canvas")];
+    return panels.length === 2 && panels.every(c => c.width > c.height);
+  });
+  for (const ext of ["jpg", "png"]) {
+    await p.goto("/pdf-to-" + ext + "/");
+    await p.setInputFiles("#pick", pdf);
+    const range = p.locator("input[name=range]");
+    await p.waitForSelector("form [type=submit]:enabled");
+    await range.fill("2-1");
+    await p.click("form [type=submit]");
+    await p.getByText("Enter one page number or a range such as 2-4,7.", {exact:true}).waitFor();
+    assert.equal(await p.locator("#download[href]").count(), 0);
+    await range.fill("2");
+    await p.click("form [type=submit]");
+    await p.waitForSelector("#download[href]");
+  }
   await go("pdf-page-manager");
   await p.getByLabel("Page order").fill("2,1");
   const sorted = await PDFDocument.load(await run());

@@ -220,6 +220,10 @@ function crop() {
 }
 function problem(e) {
   const key = e.message;
+  if (key === "Enter one page number or a range such as 2-4,7.") {
+    state.textContent = say(key);
+    return;
+  }
   if (key === "dpi") {
     state.textContent = say("Choose a smaller paper size or lower DPI.");
     return;
