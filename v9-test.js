@@ -104,6 +104,7 @@ try {
                 : pic,
       );
     if (id === "cgpa-percentage") {
+      await p.selectOption("[name=university]", "Visvesvaraya Technological University · VTU");
       await p.selectOption("[name=scheme]", "vtu");
       await p.fill("[name=cgpa]", "8.25");
     }

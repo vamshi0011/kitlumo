@@ -1,3 +1,4 @@
+import { finder } from "./finder.js";
 import { t } from "./messages.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
@@ -43,6 +44,14 @@ const aliases = {
   "compress-image":
     "shrink compress photo jpg jpeg png 50kb 100kb 200kb reduce file size",
   "resize-image": "change dimensions scale jpg png webp convert photo",
+  "typing-test": "wpm speed practice typing keyboard words per minute",
+  "cgpa-percentage":
+    "university conversion marks jntuh jntuk vtu vit cbse delhi anna nit warangal rourkela gpa calculator",
+  "scanned-pdf-to-word-free": "ocr",
+  "resize-pdf-under-200kb": "compress shrink reduce 200kb",
+  "compress-pdf": "reduce file size shrink optimizer compress pdf",
+  "pdf-to-jpg": "jpeg picture convert image",
+  "jpg-to-pdf": "jpeg photos picture image",
   "merge-pdf": "join combine documents",
   "extract-pdf": "split separate pdf",
   "loan-emi": "mortgage payment",
@@ -53,65 +62,22 @@ const aliases = {
 };
 let group = "All";
 const search = $("#search"),
-  cards = all("article");
+  cards = all(".grid article");
+const refresh =
+  search &&
+  finder(search, cards, aliases, t, () => ({
+    group,
+    only: location.hash === "#saved",
+    saved,
+    az: $("#order").selectedIndex === 1,
+  }));
 function filter() {
   if (!search) return;
   const only = location.hash === "#saved";
   $("#heading").textContent = t(only ? "Saved tools" : "Explore tools");
   $("#savedLink").classList.toggle("active", only);
   $("#all").classList.toggle("active", !only);
-  let count = 0;
-  const sorted = $("#order").selectedIndex
-    ? [...cards].sort((a, b) => a.textContent.localeCompare(b.textContent))
-    : cards;
-  if (sorted.some((el, i) => $(".grid").children[i] !== el))
-    $(".grid").replaceChildren(...sorted);
-  sorted.forEach((el) => {
-    let match =
-      (group === "All" || el.dataset.group === group) &&
-      (!only || saved.has(el.dataset.id)) &&
-      search.value
-        .toLowerCase()
-        .trim()
-        .split(/\s+/)
-        .every((x) =>
-          (
-            el.textContent +
-            " " +
-            el.dataset.group +
-            " " +
-            el.dataset.id +
-            " " +
-            (aliases[el.dataset.id] || "")
-          )
-            .toLowerCase()
-            .includes(x),
-        );
-    el.hidden = !match;
-    if (match) count++;
-  });
-  const terms = search.value
-    .toLowerCase()
-    .trim()
-    .replace(/(\d+)\s+kb/g, "$1kb")
-    .split(/\s+/);
-  const hub = $("#pdf-tools");
-  let matches = 0;
-  for (const a of all("#pdf-tools a")) {
-    const label = (
-      a.textContent +
-      " " +
-      a.pathname +
-      (a.pathname.includes("scanned") ? " OCR" : "") +
-      (a.pathname.includes("resize") ? " compress shrink" : "")
-    ).toLowerCase();
-    a.hidden = !terms.every((term) => label.includes(term));
-    if (!a.hidden) matches++;
-  }
-  hub.hidden = only || !["All", "PDF"].includes(group) || !matches;
-  if (!hub.hidden) count += matches;
-  $("#count").textContent = count + " " + t(count === 1 ? "tool" : "tools");
-  $("#empty").hidden = count > 0;
+  refresh();
   all("[data-filter]").forEach((el) =>
     el.setAttribute("aria-pressed", el.dataset.filter === group),
   );
@@ -140,17 +106,16 @@ if (search) {
       }),
   );
   window.onkeydown = (e) => {
-    if (e.key === "/" && document.activeElement !== search) {
+    if (
+      e.key === "/" &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !e.target.closest("input,textarea,select,[contenteditable]")
+    ) {
       e.preventDefault();
       search.focus();
     }
-  };
-  search.onkeydown = (e) => {
-    if (e.key === "Enter")
-      (
-        $("article:not([hidden]) a") ||
-        $("#pdf-tools:not([hidden]) a:not([hidden])")
-      )?.click();
   };
   filter();
   if (location.hash === "#saved") $("#tools").scrollIntoView();

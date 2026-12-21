@@ -1,3 +1,4 @@
+import {grades} from "./grades.js";
 import {setupWorld} from "./world.js"
 import { calculate } from "./science.js";
 import { limits } from "./safety.js";
@@ -56,6 +57,7 @@ const group = (title = "") => {
   return box;
 };
 const cap = () => number("cap", "Maximum KB", 100, 5, 5000);
+let grading;
 let action = "Run tool",
   mode,
   operation,
@@ -221,17 +223,8 @@ if(!world)switch (id) {
     field("code", "Code 128", "text", "KIT-2026", { maxLength: 72 });
     break;
   case "cgpa-percentage": {
-    mode = field("scheme", "Formula", "select");
-    option(mode, "", "Select your university scheme.");
-    option(mode, "vtu", "VTU · 2015 / 2017 / 2018");
-    option(mode, "du", "DU · UG CBCS · 2017");
-    option(mode, "custom", "Custom");
-    number("cgpa", "CGPA", "", 0, 10, form, 0.001);
-    const box = group();
-    box.hidden = box.disabled = true;
-    number("offset", "Deduction", 0, -10, 10, box, 0.001);
-    number("factor", "Multiplier", 10, 0.001, 100, box, 0.001);
-    mode.onchange = () => (box.hidden = box.disabled = mode.value !== "custom");
+    grading=grades({field,number,option,form,group,el,t})
+    action=grading.action
     break;
   }
   case "time-zone-converter": {
@@ -344,7 +337,7 @@ form.onreset = () => {
     submit.disabled = true;
     operation.onchange();
   }
-  if (id === "cgpa-percentage") queueMicrotask(mode.onchange);
+  if (grading) grading.clear();
 };
 async function execute(a, files) {
  if(world)return world(a,files)
@@ -352,25 +345,9 @@ async function execute(a, files) {
     case "scientific-calculator":
       problem = "Check the expression, angle mode or number range.";
       return { text: "= " + calculate(a.expression, a.angle === "deg") };
-    case "cgpa-percentage": {
-      const m = a.scheme === "vtu" ? 0.75 : a.scheme === "du" ? 0 : +a.offset,
-        k = a.scheme === "du" ? 9.5 : a.scheme === "vtu" ? 10 : +a.factor;
-      const total = (+a.cgpa - m) * k;
+    case "cgpa-percentage":
       problem = "Choose a result between zero and one hundred.";
-      if (!Number.isFinite(total) || total < 0 || total > 100) throw Error();
-      return {
-        text:
-          "(" +
-          a.cgpa +
-          " − " +
-          m +
-          ") × " +
-          k +
-          " = " +
-          (Math.round((total + 1e-10) * 100) / 100).toFixed(2) +
-          "%",
-      };
-    }
+      return grading.convert();
     case "time-zone-converter": {
       problem = "Choose a different time outside a clock change.";
       const { Temporal } = await import("@js-temporal/polyfill");
@@ -431,6 +408,7 @@ form.onsubmit = async (e) => {
   status.textContent = t("Processing");
   try {
     result(await execute(a, files));
+    if(grading)status.scrollIntoView({block:"nearest"});
     progress(100);
   } catch (err) {
     view.replaceChildren();

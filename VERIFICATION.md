@@ -1,5 +1,11 @@
 # Release verification
 
+## Version 18
+
+The homepage lists up to eight suggestions, ranks matching tools and keeps Enter on the results page until a suggestion is explicitly chosen. Run node experience-test.js after building to test search across twenty locales, taps, arrow keys, filters and CGPA calculation and reset. Each preset is scoped to a board or institution and the rule displayed beside it. Check the linked notice before changing a rule.
+
+The typing tests exercise four word counts, four timers, focus mode, speed, accuracy, chart rendering, corrections and the score after a trailing space. Timers use a controlled browser clock. Run physical mobile keyboard and composition checks separately.
+
 ## Version 17.1
 
 The typing suite checks all twenty localized samples at a narrow width. It verifies correction, auto scrolling, switching passages, reset, speed and all three countdown lengths using the browser clock. A speed estimate appears after one second.

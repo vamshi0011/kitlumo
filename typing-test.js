@@ -73,7 +73,7 @@ try {
   assert.equal(await box.inputValue(), "");
   await p.click(".ttShuffle");
   assert.notEqual(await p.locator("#ttSource").textContent(), text);
-  for (const seconds of [30, 60, 120]) {
+  for (const seconds of [30, 60, 120, 300]) {
     await p.click('.ttModes button:text-is("' + seconds + 's")');
     await box.fill("At the station,");
     await p.clock.fastForward(seconds * 1000 + 500);
@@ -82,6 +82,12 @@ try {
       new RegExp("Seconds · " + seconds + "\\.0"),
     );
     assert.equal(await box.evaluate((n) => n.readOnly), true);
+    assert.equal(
+      await stats.nth(2).textContent(),
+      String(Math.floor(seconds / 60)).padStart(2, "0") +
+        ":" +
+        String(seconds % 60).padStart(2, "0"),
+    );
     await p.keyboard.press("Space");
     assert.equal(
       await box.evaluate((n) => n.readOnly),
@@ -90,9 +96,25 @@ try {
     );
     await reset();
   }
+  for (const count of [10, 25, 50, 100]) {
+    await p.selectOption(".ttWords", String(count));
+    const words = await p.innerText("#ttSource");
+    assert.equal(words.split(" ").length, count);
+    await box.fill(words);
+    assert.match(await result.innerText(), /100.0%/);
+    await reset();
+  }
+  await p.click(".ttFocus");
+  assert.equal(await p.locator("header").isVisible(), false);
+  await p.keyboard.press("Escape");
+  assert.equal(await p.locator("header").isVisible(), true);
+  await box.fill("wrong");
+  await p.clock.fastForward(3400);
+  await p.click(".ttActions [type=submit]");
+  assert(await p.locator(".ttChart svg").isVisible());
   assert.deepEqual(errors, []);
   console.log(
-    "Typing corrections, speed, scrolling, reset, passage switching and three timed tests passed",
+    "Typing corrections, speed, scrolling, reset, passage switching and four timed tests, four word counts and focus mode passed",
   );
 } finally {
   await browser.close();

@@ -28,9 +28,7 @@ export function renderNine({ page, back, badge, save, all }) {
       ? '<p><a href="' +
         sourcesByCountry[id.split("-")[0]] +
         '">Official instructions</a></p>'
-      : id === "cgpa-percentage"
-        ? '<p><a href="https://vtu.ac.in/en/cgpa-standard-formula/">VTU · 2015 / 2017 / 2018</a> · <a href="https://www.exam.du.ac.in/old/pdf/11012018/11012018_CGPA.pdf">DU · UG CBCS · 2017</a></p>'
-        : "";
+      : "";
     page(
       id,
       title,

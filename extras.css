@@ -494,3 +494,11 @@ html:lang(ja),html:lang(ko),html:lang(zh),html:lang(th),html:lang(bn){line-heigh
 .language a.preferred{font-weight:800;border-bottom:1px solid var(--line);color:var(--link)}
 .desk label.digitChoice,form label.digitChoice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
 form label.digitChoice input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:var(--accent)}
+
+.gradeRule{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;background:var(--soft);padding:16px;border-radius:14px}
+.gradeRule a{font-size:14px;color:var(--link);font-weight:700}
+[data-page="cgpa-percentage"] #nOut [role=status]:not(:empty){line-height:1.8;font-size:14px;overflow-wrap:anywhere}
+[data-page="cgpa-percentage"] #nOut [role=status]::first-line{font-size:30px;font-weight:800;color:var(--link)}
+[data-page="cgpa-percentage"] #nineForm select{font-weight:550;text-overflow:ellipsis}
+[data-page="cgpa-percentage"] #nineForm fieldset{padding:16px;background:var(--soft);border-radius:14px}
+[data-page="cgpa-percentage"] #nOut [role=status]:not(:empty){margin-top:14px;scroll-margin-bottom:98px}

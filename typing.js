@@ -48,7 +48,33 @@ function add(parent, tag, cls, text) {
   parent.append(node);
   return node;
 }
+const [wordsLabel, focusLabel, errorsLabel] = {
+  en: ["Words", "Focus mode", "Mistakes"],
+  te: ["పదాలు", "ఏకాగ్రత మోడ్", "తప్పులు"],
+  hi: ["शब्द", "फ़ोकस मोड", "गलतियाँ"],
+  fr: ["Mots", "Concentration", "Erreurs"],
+  es: ["Palabras", "Concentración", "Errores"],
+  de: ["Wörter", "Fokusmodus", "Fehler"],
+  it: ["Parole", "Concentrazione", "Errori"],
+  pt: ["Palavras", "Concentração", "Erros"],
+  ar: ["كلمات", "وضع التركيز", "الأخطاء"],
+  bn: ["শব্দ", "মনোযোগ মোড", "ভুল"],
+  ta: ["சொற்கள்", "கவன முறை", "பிழைகள்"],
+  id: ["Kata", "Mode fokus", "Kesalahan"],
+  ko: ["단어", "집중 모드", "오류"],
+  zh: ["词语", "专注模式", "错误"],
+  ja: ["単語", "集中モード", "ミス"],
+  pl: ["Słowa", "Tryb skupienia", "Błędy"],
+  nl: ["Woorden", "Focusmodus", "Fouten"],
+  vi: ["Từ", "Tập trung", "Lỗi"],
+  tr: ["Kelime", "Odak modu", "Hatalar"],
+  th: ["คำ", "โหมดโฟกัส", "ข้อผิดพลาด"],
+}[lang] || ["Words", "Focus mode", "Mistakes"];
 const paths = {
+  focus: "M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5",
+  board:
+    "M3 5h18v14H3z M6 9h1m3 0h1m3 0h1m3 0h.1M6 12h1m3 0h1m3 0h1m3 0h.1M8 15h8",
+  error: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M9 9l6 6m0-6-6 6",
   speed: "M3 18a10 10 0 1 1 18 0M12 14l5-6M5 11l1 1M11 5v2M18 16h2M4 16h2",
   target:
     "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 11v2",
@@ -69,36 +95,90 @@ function icon(parent, name) {
 }
 const top = add(form, "div", "ttTop"),
   modes = add(top, "div", "ttModes");
-const durations = [0, 30, 60, 120];
+const durations = [0, 30, 60, 120, 300];
+let wordCount = 0,
+  randomWords = "",
+  history = [],
+  previousSecond = 0;
+const words =
+  typeof Intl.Segmenter === "function"
+    ? Array.from(
+        new Intl.Segmenter(lang, { granularity: "word" }).segment(
+          texts.join(" "),
+        ),
+      )
+        .filter((x) => x.isWordLike)
+        .map((x) => x.segment.toLowerCase())
+    : texts.join(" ").split(/\s+/);
+const bank = [...new Set(words)];
+function makeWords() {
+  const set = [];
+  for (let i = 0; i < wordCount; i++) {
+    let n = Math.floor(Math.random() * bank.length);
+    if (bank[n] === set.at(-1)) n = (n + 1) % bank.length;
+    set.push(bank[n]);
+  }
+  return set.join(" ");
+}
 const buttons = durations.map((d) => {
   const b = add(modes, "button", "", d ? d + "s" : passage);
   b.type = "button";
   if (d) b.setAttribute("aria-description", d + " " + t("Seconds"));
   b.onclick = () => {
-    if (d !== duration) {
+    if (wordCount || duration !== d || done) {
+      wordCount = 0;
       duration = d;
       restart(true);
-    }
+    } else box.focus();
   };
   return b;
 });
-let shuffle;
-if (texts.length > 1) {
-  shuffle = add(top, "button", "ttShuffle", next);
-  icon(shuffle, "next");
-  shuffle.setAttribute("aria-label", next);
-  shuffle.title = next;
-  shuffle.type = "button";
-  shuffle.onclick = () => {
-    index = (index + 1) % texts.length;
-    restart(true);
-  };
+const wordSelect = add(modes, "select", "ttWords");
+wordSelect.setAttribute("aria-label", wordsLabel);
+wordSelect.add(new Option(wordsLabel, "0"));
+wordSelect.options[0].disabled = true;
+for (const n of [10, 25, 50, 100])
+  wordSelect.add(new Option(n + " · " + wordsLabel, String(n)));
+wordSelect.value = "0";
+wordSelect.onchange = () => {
+  wordCount = Number(wordSelect.value);
+  duration = 0;
+  randomWords = makeWords();
+  restart(true);
+};
+const tools = add(top, "div", "ttTools");
+const shuffle = add(tools, "button", "ttShuffle");
+icon(shuffle, "next");
+shuffle.type = "button";
+shuffle.onclick = () => {
+  if (wordCount) randomWords = makeWords();
+  else index = (index + 1) % texts.length;
+  restart(true);
+};
+const focus = add(tools, "button", "ttFocus");
+icon(focus, "focus");
+focus.type = "button";
+focus.title = focusLabel;
+focus.setAttribute("aria-label", focusLabel);
+focus.setAttribute("aria-pressed", "false");
+function toggleFocus() {
+  const on = document.body.classList.toggle("ttFocused");
+  focus.setAttribute("aria-pressed", String(on));
+  if (!done) box.focus({ preventScroll: true });
+  form.scrollIntoView({ block: "center" });
 }
+focus.onclick = toggleFocus;
+document.addEventListener("keydown", (e) => {
+  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Escape" && document.body.classList.contains("ttFocused"))
+    toggleFocus();
+});
 const stats = add(form, "div", "ttStats");
-const [speed, accuracy, clock] = [
+const [speed, accuracy, clock, errors] = [
   [t("Words per minute"), "speed"],
   [t("Accuracy"), "target"],
   [time, "clock"],
+  [errorsLabel, "error"],
 ].map(([label, name]) => {
   const cell = add(stats, "div", "ttStat"),
     caption = add(cell, "span", "", label);
@@ -106,6 +186,10 @@ const [speed, accuracy, clock] = [
   return add(cell, "strong", "");
 });
 const stage = add(form, "div", "ttStage");
+const hint = add(stage, "div", "ttHint", t("Type the passage here"));
+icon(hint, "board");
+const composition = add(stage, "div", "ttComposition");
+composition.hidden = true;
 const viewport = add(stage, "div", "ttViewport"),
   track = add(viewport, "div", "ttTrack");
 track.setAttribute("aria-hidden", "true");
@@ -129,6 +213,42 @@ const progress = add(line, "progress", "");
 progress.max = 100;
 progress.setAttribute("aria-label", passage);
 const count = add(line, "span", "");
+const chart = add(form, "div", "ttChart");
+function graph() {
+  chart.replaceChildren();
+  chart.hidden = history.length < 2;
+  if (chart.hidden) return;
+  const caption = add(chart, "div", "ttLegend");
+  add(caption, "span", "", t("Words per minute"));
+  add(caption, "b", "", Math.min(...history) + " – " + Math.max(...history));
+  const ns = "http://www.w3.org/2000/svg",
+    svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 700 92");
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  const peak = Math.max(1, ...history);
+  const points = history
+    .map(
+      (w, i) =>
+        ((i * 700) / (history.length - 1)).toFixed(1) +
+        "," +
+        (86 - (79 * w) / peak).toFixed(2),
+    )
+    .join(" ");
+  for (const tag of ["polygon", "polyline"]) {
+    const shape = document.createElementNS(ns, tag);
+    shape.setAttribute(
+      "points",
+      tag === "polygon" ? "0,92 " + points + " 700,92" : points,
+    );
+    shape.setAttribute("vector-effect", "non-scaling-stroke");
+    svg.append(shape);
+  }
+  chart.append(svg);
+  const axis = add(chart, "div", "ttLegend");
+  add(axis, "span", "", "0s");
+  add(axis, "span", "", history.length + "s");
+}
 const actions = add(form, "div", "ttActions");
 const retry = add(actions, "button", "nBtn", t("Start over"));
 retry.type = "reset";
@@ -157,7 +277,9 @@ let index = 0,
   right,
   composing = false;
 function append() {
-  const text = (target ? " " : "") + texts[(index + groups) % texts.length];
+  const text = wordCount
+    ? randomWords
+    : (target ? " " : "") + texts[(index + groups) % texts.length];
   target += text;
   groups++;
   const words = text.match(/\s+|[^\s]+/gu);
@@ -192,8 +314,17 @@ function highlight() {
     if (!entry) continue;
     const correct = chars[i] === entry.char.normalize("NFC");
     if (correct) right++;
-    if (chars[i] !== typed[i])
+    if (chars[i] !== typed[i]) {
       entry.node.className = i >= chars.length ? "" : correct ? "hit" : "miss";
+      if (i < chars.length && !correct) {
+        const key = chars[i] === " " ? "␣" : chars[i];
+        entry.node.dataset.typed = key;
+        entry.node.title = key + " → " + entry.char;
+      } else {
+        delete entry.node.dataset.typed;
+        entry.node.removeAttribute("title");
+      }
+    }
   }
   typed = chars;
   moveCaret();
@@ -214,6 +345,13 @@ function moveCaret() {
   follow();
 }
 function display(sec) {
+  errors.textContent = String(typed.length - right);
+  if (previousSecond < 3600 && Math.floor(sec) > previousSecond) {
+    const second = Math.min(3600, Math.floor(sec));
+    for (let n = previousSecond + 1; n <= second; n++)
+      history.push(Math.round((right * 12) / n));
+    previousSecond = second;
+  }
   const remaining = duration
     ? Math.ceil(Math.max(0, duration - sec))
     : Math.floor(sec);
@@ -246,12 +384,22 @@ function complete() {
   clearInterval(timer);
   const sec = Math.max(0.01, Math.min(elapsed(), duration || Infinity));
   display(sec);
+  if (duration)
+    clock.textContent =
+      String(Math.floor(sec / 60)).padStart(2, "0") +
+      ":" +
+      String(Math.floor(sec % 60)).padStart(2, "0");
+  graph();
+  hint.hidden = true;
+  composition.hidden = true;
+  wordSelect.disabled = false;
   box.readOnly = true;
   stage.classList.add("review");
   viewport.tabIndex = 0;
   viewport.setAttribute("role", "region");
   viewport.setAttribute("aria-label", passage);
   track.style.transform = "none";
+  track.removeAttribute("aria-hidden");
   const last = reference[typed.length - 1]?.node;
   const spot = track.querySelector(".miss") || last;
   viewport.scrollTop = spot
@@ -280,6 +428,17 @@ function tick() {
 function restart(focus) {
   clearInterval(timer);
   start = null;
+  history = [];
+  previousSecond = 0;
+  chart.hidden = true;
+  wordSelect.value = String(wordCount);
+  wordSelect.disabled = false;
+  track.setAttribute("aria-hidden", "true");
+  shuffle.hidden = !wordCount && texts.length < 2;
+  shuffle.title = wordCount ? wordsLabel : next;
+  shuffle.setAttribute("aria-label", shuffle.title);
+  composition.hidden = true;
+  hint.hidden = false;
   done = false;
   composing = false;
   typed = [];
@@ -298,11 +457,14 @@ function restart(focus) {
   box.scrollLeft = 0;
   track.replaceChildren();
   append();
-  if (duration || texts.length > 1) append();
+  if (!wordCount && (duration || texts.length > 1)) append();
 
   buttons.forEach((b, i) => {
     b.disabled = false;
-    b.setAttribute("aria-pressed", String(duration === durations[i]));
+    b.setAttribute(
+      "aria-pressed",
+      String(!wordCount && duration === durations[i]),
+    );
   });
   if (shuffle) shuffle.disabled = false;
   finish.disabled = false;
@@ -324,6 +486,7 @@ function update() {
       .join("");
   if (start === null && box.value) {
     start = performance.now();
+    wordSelect.disabled = true;
     timer = setInterval(tick, 150);
     buttons.forEach((b) => (b.disabled = true));
     if (shuffle) shuffle.disabled = true;
@@ -334,7 +497,11 @@ function update() {
 }
 box.addEventListener("selectionchange", moveCaret);
 box.addEventListener("keyup", moveCaret);
-box.addEventListener("click", moveCaret);
+box.addEventListener("click", () => {
+  // The captured text is a single line. Keep taps on the visible prompt from relocating the insertion point.
+  box.setSelectionRange(box.value.length, box.value.length);
+  moveCaret();
+});
 box.onpaste = box.ondrop = (e) => e.preventDefault();
 box.onbeforeinput = (e) => {
   if (
@@ -347,8 +514,22 @@ box.onbeforeinput = (e) => {
   )
     e.preventDefault();
 };
-box.oncompositionstart = () => (composing = true);
+box.oncompositionstart = () => {
+  composing = true;
+};
+box.oncompositionupdate = (e) => {
+  composition.textContent = e.data;
+  composition.hidden = !e.data;
+};
+box.onfocus = () => {
+  stage.classList.add("isTyping");
+};
+box.onblur = () => {
+  stage.classList.remove("isTyping");
+};
+
 box.oncompositionend = () => {
+  composition.hidden = true;
   composing = false;
   update();
 };
