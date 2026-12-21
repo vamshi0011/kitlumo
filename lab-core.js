@@ -144,16 +144,15 @@ export async function preview(parent, docs, count, signal) {
       return el(panel, "div", "", "pane15");
     });
   let ticket = 0;
-  async function draw() {
-    const current = ++ticket,
-      n = +idx.value;
+  async function draw(current, n) {
     if (n < 1 || n > count || !Number.isInteger(n)) return;
     for (const [i, [, file]] of docs.entries()) {
       if (signal.aborted || current !== ticket) return;
       const d = await documentPDF(file, Math.max(count, 2000));
       try {
+        if (signal.aborted || current !== ticket) return;
         const { c } = await render(d, n, small ? 920 : 1450);
-        if (current === ticket) {
+        if (!signal.aborted && current === ticket) {
           c.style.width = zoom.value + "%";
           views[i].replaceChildren(c);
         }
@@ -174,8 +173,15 @@ export async function preview(parent, docs, count, signal) {
     panels
       .querySelectorAll("canvas")
       .forEach((c) => (c.style.width = zoom.value + "%"));
-  idx.onchange = () => draw().catch(() => el(parent, "p", verifyErr));
-  await draw();
+  // Each preview opens the entire file. Serialize reads and skip stale requests.
+  let pending = draw(++ticket, +idx.value);
+  idx.onchange = () => {
+    const current = ++ticket, n = +idx.value;
+    pending = pending.then(() => draw(current, n)).catch(() => {
+      if (!signal.aborted && current === ticket) el(parent, "p", verifyErr);
+    });
+  };
+  await pending;
 }
 export function ranges(value, n) {
   if (!value.trim()) return Array.from({ length: n }, (_, i) => i);

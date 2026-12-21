@@ -9,11 +9,12 @@ p.on('pageerror',e=>console.log('ERROR',e.message));p.on('request',r=>{if(!/^(ht
 let last=''
 async function test(id,file,label=file,setup=null){
 try{
-if(id!=last){await p.goto('/'+id+'/');last=id;await p.waitForSelector('form [type=submit]:enabled');console.log(id,await p.locator('form').first().innerText().then(x=>x.slice(0,145)))}
+if(id!=last){await p.goto('/'+id+'/');last=id;if(id!='pdf-to-jpg')await p.waitForSelector('form [type=submit]:enabled');console.log(id,await p.locator('form').first().innerText().then(x=>x.slice(0,145)))}
 const t=Date.now(),pick=p.locator('form input[type=file]').first()
 await pick.setInputFiles('samples/'+file+'.pdf')
 if(setup)await setup(p)
-if(id=='pdf-to-jpg')await p.waitForFunction(()=>!document.querySelector('form [type=submit]').disabled||!document.querySelector('input[type=file]').value);if(await pick.inputValue()){
+if(id=='pdf-to-jpg')await p.waitForFunction(()=>!document.querySelector('form [type=submit]').disabled||document.querySelector('#status').textContent.length>0)
+if(id=='pdf-to-jpg'?await p.locator('form [type=submit]').isEnabled():await pick.inputValue()){
 await p.click('form [type=submit]')
 await p.waitForSelector('form [type=submit]:enabled',{timeout:120000})
 }
@@ -32,6 +33,7 @@ const c='compress-pdf',w='en/pdf-marksheet-to-word',o='en/scanned-pdf-to-word-fr
 if(process.argv[2]=='heavy'){
 for(let f of ['17','33','p500','p501'])await test(c,f)
 for(let f of ['17','33'])await test(w,f)
+for(let f of ['17','33'])await test('pdf-to-jpg',f)
 }else{
 for(let f of ['bad','locked','empty','table',...(m?['17','p100','p101']:[])])await test(c,f)
 await test(c,'3','strict',async p=>{await p.locator('form select').first().selectOption('exact');await p.locator('form input[type=checkbox]').first().check()})

@@ -39,6 +39,7 @@ const common = [
   "No readable text on this page.",
   "Target KB",
   "Custom range",
+  "Enter one page number or a range such as 2-4,7.",
   "Output",
   "Save settings",
   "Forget settings",
