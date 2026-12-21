@@ -51,7 +51,7 @@ export async function renderDocx(pdf, xml, progress) {
       push();
     }
     if(on(first(p,"pageBreakBefore")))lines.push({break:true});
-    for(const e of p.getElementsByTagNameNS("*")){
+    for(const e of p.getElementsByTagNameNS("*","*")){
       if(e.localName==="t")buffer+=e.textContent.replace(/[\r\n\t]/g," ");
       if(e.localName==="tab")buffer+="    ";
       if(["br","cr"].includes(e.localName)){

@@ -57,6 +57,8 @@ try{
   await p.goto("/word-to-pdf/");
   await p.setInputFiles("#pick",{name:"proof.docx",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",buffer:docx});
   await p.click("form [type=submit]");
+  await p.waitForSelector("form [type=submit]:enabled");
+  assert(await p.isVisible("#download"),await p.innerText("#status"));
   const result=await save(p.locator("#download"));
   assert.equal((await PDFDocument.load(result)).getPageCount(),2);
   await p.goto("/office-export/");

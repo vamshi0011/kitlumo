@@ -138,6 +138,23 @@ try {
       );
     for (const phrase of [/Header\s*2026/gi, /Exam\s*score\s*92/gi])
       assert.equal(text.match(phrase)?.length, 1, slug + " " + text);
+    if (slug !== "searchable-pdf") {
+      await p.click(".proof20 summary");
+      await p.waitForSelector(".proofImage canvas");
+      assert.match(await p.innerText(".proofNav strong"), /confidence.*\d+%/i);
+      const edit = p.locator(".proofEditor textarea");
+      await edit.fill((await edit.inputValue()).replace("92", "97"));
+      const link = p.locator("#download[href],#results a[download][href]").first();
+      assert.equal(await link.count(), 0);
+      await p.click(".proof20 button");
+      const [saved] = await Promise.all([p.waitForEvent("download"), link.click()]);
+      const xml = strFromU8(unzipSync(fs.readFileSync(await saved.path()))["word/document.xml"]);
+      const proof = xml.replace(/<[^>]+>/g," ");
+      assert.match(proof, /Exam\s*score\s*97/i);
+      assert.doesNotMatch(proof, /Exam\s*score\s*92/i);
+      assert.equal(proof.match(/Header\s*2026/gi)?.length, 1);
+      console.log(slug, "OCR confidence, correction and saved Word content verified");
+    }
     console.log(slug, "native heading and scanned score each present once");
   }
   assert.deepEqual(errors, []);
