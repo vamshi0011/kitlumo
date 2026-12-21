@@ -49,6 +49,11 @@ export function office({ fields, id }) {
           xlsx: "Spreadsheet",
           pptx: "Presentation",
           docx: "Editable Word",
+          csv: "CSV",
+          odt: "ODT",
+          rtf: "RTF",
+          epub: "EPUB",
+          svg: "SVG (PNG)",
         });
   const lang = choice(
     fields,
@@ -56,7 +61,18 @@ export function office({ fields, id }) {
     search ? languages : { ...languages, ...others },
   );
   if (format) {
-    format.onchange = () => (lang.parentNode.hidden = format.value !== "docx");
+    const hint = el(fields, "small");
+    format.onchange = () => {
+      lang.parentNode.hidden = format.value !== "docx";
+      hint.hidden = !["csv", "odt", "rtf", "epub", "svg"].includes(
+        format.value,
+      );
+      hint.textContent =
+        format.value === "svg"
+          ? "PNG → SVG · " + tr("Page") + " × 2+ → ZIP"
+          : tr("Text only. Pictures, headers and table layout are omitted.") +
+            (format.value === "csv" ? " · " + tr("Page") + " × 2+ → ZIP" : "");
+    };
     format.onchange();
   }
   el(fields, "small", "Review names and numbers.");
@@ -68,6 +84,19 @@ export function office({ fields, id }) {
         f,
         mode === "xlsx" ? (small ? 50 : 250) : small ? 12 : 45,
       );
+      if (["csv", "odt", "rtf", "epub", "svg"].includes(mode)) {
+        try {
+          const { convert } = await import("./export-formats.js");
+          return await convert(doc, mode, {
+            result,
+            progress,
+            signal,
+            download,
+          });
+        } finally {
+          await doc.destroy();
+        }
+      }
       let book,
         slides,
         worker,
@@ -101,6 +130,7 @@ export function office({ fields, id }) {
               w = c.width * ratio,
               h = c.height * ratio;
             const data = c.toDataURL("image/jpeg", 0.95);
+            if (i === 1) el(result, "img", "", "exportSample").src = data;
             c.width = 1;
             total += data.length;
             if (total > (small ? 18 : 65) * MB) fail(large);
@@ -201,6 +231,11 @@ export function office({ fields, id }) {
                 result,
                 "small",
                 "#" + i + " · " + tr("Page text") + " · " + text.length,
+              );
+            if (!search && i === 1 && text.trim())
+              el(result, "pre", "", "exportSample").textContent = text.slice(
+                0,
+                600,
               );
             chars += text.length;
             if (mode === "docx")

@@ -41,6 +41,7 @@ all("[data-save]").forEach(
     }),
 );
 const aliases = {
+  "office-export": "pdf to csv odt epub rtf svg xlsx pptx spreadsheet presentation",
   "compress-image":
     "shrink compress photo jpg jpeg png 50kb 100kb 200kb reduce file size",
   "resize-image": "change dimensions scale jpg png webp convert photo",

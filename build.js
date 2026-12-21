@@ -1,3 +1,5 @@
+import {finish} from "./finish.js"
+import {glyphs} from "./icons19.js"
 import {checkGuides,appendGuide} from "./tool-guides.js"
 import {lab,labPage,labLabels} from "./lab-pages.js";
 import {additions,renderNine} from './nine-pages.js'
@@ -90,7 +92,7 @@ const brand = `<a class="brand" href="/"><img width="34" height="34" src="/mark.
 const save = (t) =>
   `<button class="save" data-save="${t.id}" aria-label="Save ${t.title}" aria-pressed="false">${icon("Bookmark")}</button>`;
 const badge = (t) =>
-  `<span class="badge ${t.group}">${icon(t.icon, 25)}</span>`;
+  `<span class="badge ${t.group}">${icon(glyphs[t.id]||t.icon, 25)}</span>`;
 const card = (t) =>
   `<article data-id="${t.id}" data-group="${t.group}"><a href="/${t.id}/">${badge(t)}<h3>${t.title}</h3><p>${t.desc}</p></a>${save(t)}</article>`;
 const home = `<section class="hero"><div><h1>Small tools.<br><span>Big time savers.</span></h1><p>Edit PDFs, shrink photos and format text.<br>Your tools run on your device. Your files stay yours.</p><label class="search">${icon("Search", 22)}<input type="search" placeholder="Find a tool or task…" aria-label="Search tools" id="search"><kbd>/</kbd></label><div class="quick">Quick access<a href="/merge-pdf/">Merge PDF</a><a href="/compress-image/">Compress image</a><a href="/qr-code/">QR code</a></div></div><img src="/stack.svg" alt="" width="520" height="350"></section>
@@ -201,7 +203,7 @@ expand({origin,write,pages,icon})
 checkGuides(pages)
 for(const path of [...pages,"/404.html"]){
  const file=path==="/404.html"?"404.html":path.slice(1)+"index.html"
- const html=appendGuide(path,readFileSync("dist/"+file,"utf8"))
+ const html=finish(appendGuide(path,readFileSync("dist/"+file,"utf8")),icon)
  write(file,html.replace("<footer",'<aside data-ad-slot="after-content" hidden></aside><footer').replace("</head>",(html.includes('/typing.js"')?'<link rel="stylesheet" href="/typing.css">':"")+labLabels(html)+extraLabels(html.match(/<html lang="(.*?)"/)[1],html.includes("nineForm"))+'<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/extras.css"><script type="module" src="/features.js"></script></head>'))
 }
 write("sw.js",readFileSync("sw.js","utf8").replace("BUILD_ID",process.env.GITHUB_SHA||Date.now().toString()))

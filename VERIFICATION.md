@@ -1,5 +1,9 @@
 # Release verification
 
+## Version 19
+
+Run `node release-test.js` after the build. It exercises search, file input, format changes and downloads in Chromium using a 390px viewport. It checks ODT and EPUB archive contents, XML parsing, RTF page breaks, CSV quoting and formula protection, rendered SVG pixels, scan errors and local counters. This is a structural and interaction check. It cannot certify Office or e-reader rendering, accessibility conformance, or physical phone performance.
+
 ## Version 18
 
 The homepage lists up to eight suggestions, ranks matching tools and keeps Enter on the results page until a suggestion is explicitly chosen. Run node experience-test.js after building to test search across twenty locales, taps, arrow keys, filters and CGPA calculation and reset. Each preset is scoped to a board or institution and the rule displayed beside it. Check the linked notice before changing a rule.

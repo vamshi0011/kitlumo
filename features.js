@@ -1,3 +1,4 @@
+import {polish} from "./chrome.js"
 const $ = (s) => document.querySelector(s),
   lang = document.documentElement.lang,
   data = JSON.parse($("#extras")?.textContent || "{}"),
@@ -198,10 +199,11 @@ function count() {
     return 0;
   }
 }
+const syncCounts=polish({home,historyOn,count,t,el})
 document.addEventListener("click", (e) => {
   if (historyOn() && e.target.closest("a[download][href]"))
     try {
-      localStorage.setItem(statsKey, count() + 1);
+      localStorage.setItem(statsKey, count() + 1);syncCounts()
     } catch {}
 });
 if ($("#search")) {
@@ -211,7 +213,7 @@ if ($("#search")) {
     value = el("p"),
     clear = el("button", t("Clear usage data"));
   start.href = new URL("smart-file-tools/", home);
-  const update = () => (value.textContent = t("Download") + " · " + count());
+  const update = () => {syncCounts();value.textContent = t("Download") + " · " + count()};
   summary.ontoggle = update;
   clear.onclick = () => {
     try {

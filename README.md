@@ -1,6 +1,12 @@
-# Kitlumo 18.0
+# Kitlumo 19.0
 
 80 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of twenty languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
+
+## Version 19
+
+Office Export now includes CSV, ODT, RTF, EPUB and SVG alongside Word, spreadsheets and slides. CSV uses estimated cell positions and protects formula-like input. Review values before use. ODT, EPUB and RTF contain extracted text only. Image-only pages need OCR first. For mixed pages, only selectable text is included. SVG embeds a PNG at a bounded resolution. CSV and SVG produce one file per page, packed into a ZIP for multi-page inputs. These five formats use the 12 or 45 page profile and load on demand.
+
+The footer counts unique download links prepared in the current tool view. Download clicks are stored locally only with optional history enabled. Neither count measures saved files or site-wide use. Related links open other tools without copying any file across. Reduced motion follows system preferences.
 
 ## Develop
 
