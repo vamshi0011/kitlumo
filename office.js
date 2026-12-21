@@ -105,7 +105,7 @@ export function office({ fields, id, showLimit }) {
         lib,
         dest,
         font,
-        content = [],
+        content = [], confidence = [],
         total = 0,
         recognized = 0,
         chars = 0;
@@ -175,6 +175,7 @@ export function office({ fields, id, showLimit }) {
               } = await recognizePage(worker, p, c, native);
               signal.throwIfAborted();
               const scan = data.text.trim();
+              if (scan) confidence[i-1] = Math.round(data.confidence || 0);
               if (scan && search && !words.length) fail(verifyErr);
               text = combined;
               if (scan) cells.length = 0;
@@ -235,7 +236,7 @@ export function office({ fields, id, showLimit }) {
                 "small",
                 "#" + i + " · " + tr("Page text") + " · " + text.length,
               );
-            if (!search && i === 1 && text.trim())
+            if (book && i === 1 && text.trim())
               el(result, "pre", "", "exportSample").textContent = text.slice(
                 0,
                 600,
@@ -256,7 +257,7 @@ export function office({ fields, id, showLimit }) {
             fail("No readable text on this page.");
           const out = recognized ? pdf(await dest.save()) : f;
           await verify(out, doc.numPages, signal);
-          await preview(result, [["Output", out]], doc.numPages, signal);
+          await preview(result, [["Original", f], ["Output", out]], doc.numPages, signal);
           download(out, "searchable.pdf");
           return;
         }
@@ -282,7 +283,12 @@ export function office({ fields, id, showLimit }) {
           filter: (f) => f.name === main,
         });
         if (!parts[main]?.length) fail(verifyErr);
-        download(blob, "kitlumo." + mode);
+        const saved = download(blob, "kitlumo." + mode);
+        if (mode === "docx") {
+          const {reviewWord} = await import("./word-review.js");
+          signal.throwIfAborted();
+          reviewWord(result, f, content, content.map((_,i)=>i+1), confidence, tr, saved.link, saved.replace);
+        }
       } finally {
         signal.removeEventListener("abort", stop);
         stop();

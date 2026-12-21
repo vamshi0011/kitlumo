@@ -77,7 +77,10 @@ meter.setAttribute("aria-label", w[6]);
 meter.max = 100;
 meter.hidden = true;
 out.before(meter);
+let proof;
 function reset() {
+  proof?.remove();
+  proof = null;
   meter.hidden = true;
   if (job) {
     job.cancelled = true;
@@ -209,6 +212,7 @@ async function convert(j, doc, ids) {
   const children = [],
     pages = [];
   j.skipped = [];
+  j.confidence = [];
   async function startOCR() {
     const { createWorker } = (await import("tesseract.js")).default;
     check(j);
@@ -274,13 +278,14 @@ async function convert(j, doc, ids) {
           }),
         );
       } else {
-        const { text } = await recognizePage(j.ocr, p, c, mixed ? items : []);
+        const { text, data } = await recognizePage(j.ocr, p, c, mixed ? items : []);
 
+        j.confidence[pages.length] = Math.round(data.confidence || 0);
         lines = text.split("\n");
       }
       c.width = 1;
     } else {
-      if (i === 3) parts = blocks(readRows(items));
+      if (i !== 4) parts = blocks(readRows(items));
       let row = "",
         last,
         base;
@@ -334,6 +339,8 @@ async function convert(j, doc, ids) {
       )
     )
       fail(8);
+    j.pages = pages;
+    j.ids = ids;
     children.push(...(await wordPages(pages)));
   }
   return Packer.toBlob(
@@ -416,6 +423,18 @@ form.onsubmit = async (e) => {
   try {
     const result = await run(j);
     check(j);
+    if (j.pages) {
+      const {reviewWord} = await import("./word-review.js");
+      check(j);
+      proof = document.createElement("div");
+      dl.before(proof);
+      reviewWord(proof,files[0],j.pages,j.ids,j.confidence,say,dl,blob=>{
+        URL.revokeObjectURL(link);
+        dl.href = link = URL.createObjectURL(blob);
+        dl.file = blob;
+        out.textContent = fileSize(blob.size);
+      });
+    }
     const ext = i < 3 ? "pdf" : "docx";
     dl.file = result;
     dl.href = link = URL.createObjectURL(result);

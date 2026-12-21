@@ -15,6 +15,7 @@ export function labDict(lang) {
     : (dict[lang] ??= JSON.parse(read("translations/" + lang + "-lab.json")));
 }
 const common = [
+  "Original", "Editable text", "Review", "Apply", "Ready", "Download", "Processing", "This output could not be verified.",
   "Allow image pages. Text selection, links, forms and signatures can be lost.",
   "This operation needs more memory. Try fewer pages.",
   "Page",

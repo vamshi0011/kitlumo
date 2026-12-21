@@ -22,29 +22,46 @@ export function readRows(items) {
       if (prev && gap < Math.max(12, 0.9 * t.height)) {
         prev.text += (gap > 1 ? " " : "") + t.str.trim();
         prev.end = x + t.width;
-      } else cells.push({ x, end: x + t.width, text: t.str.trim() });
+      } else cells.push({ x, end: x + t.width, text: t.str.trim(), size: t.height });
     }
     return cells;
   });
 }
+// Infer column edges from repeated full rows. Only fill a missing cell
+// between two confirmed rows, never guess where ambiguous values belong.
 export function blocks(rows) {
   const out = [];
   for (let i = 0; i < rows.length;) {
     const row = rows[i];
     let end = i + 1;
+    const table = [row.map(c => c.text)];
     if (row.length >= 2 && row.length <= 10) {
-      while (
-        end < rows.length &&
-        rows[end].length === row.length &&
-        rows[end].every((c, j) => Math.abs(c.x - row[j].x) <= 6)
-      )
+      const aligned = cells => cells?.length === row.length &&
+        cells.every((c, j) => Math.abs(c.x - row[j].x) <= 6);
+      while (end < rows.length) {
+        const cells = rows[end];
+        if (aligned(cells)) table.push(cells.map(c => c.text));
+        else if (cells.length >= 2 && cells.length < row.length && aligned(rows[end+1])) {
+          const projected = row.map(() => "");
+          let last = -1;
+          for (const cell of cells) {
+            const j = row.findIndex(ref => Math.abs(ref.x - cell.x) <= 6);
+            if (j <= last) { last = -2; break; }
+            projected[j] = cell.text;
+            last = j;
+          }
+          if (last < 0) break;
+          table.push(projected);
+        } else break;
         end++;
+      }
     }
-    if (end - i >= 2)
-      out.push({
-        table: rows.slice(i, end).map((cells) => cells.map((c) => c.text)),
-      });
-    else out.push({ line: row.map((c) => c.text).join("\t") });
+    if (table.length > 1) {
+      const widths = row.map((c,j) => Math.max(24, (row[j+1]?.x ??
+        Math.max(...rows.slice(i,end).map(r => r.at(-1).end))) - c.x));
+      const total = widths.reduce((a,b) => a+b,0);
+      out.push({table, widths: widths.map(w => Math.round(9000*w/total))});
+    } else out.push({line: row.map(c => c.text).join("\t"), size: row[0]?.size});
     i = end;
   }
   return out;
@@ -77,7 +94,7 @@ export async function wordPages(pages) {
         children.push(
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },
-            columnWidths: part.table[0].map(() => width),
+            columnWidths: part.widths || part.table[0].map(() => width),
             rows: part.table.map(
               (cells, n) =>
                 new TableRow({
@@ -117,6 +134,7 @@ export async function wordPages(pages) {
                 ...(k ? [new TextRun({ children: [new Tab()] })] : []),
                 new TextRun({
                   text,
+                  size: part.size ? Math.round(Math.min(36, Math.max(8, part.size)) * 2) : undefined,
                   rightToLeft: /[\u0590-\u08ff]/u.test(text),
                 }),
               ]),

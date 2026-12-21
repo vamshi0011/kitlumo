@@ -95,7 +95,7 @@ if (op === "word")
   form.before(
     element(
       "p",
-      say("Text only. Pictures, headers and table layout are omitted."),
+      document.documentElement.lang === "en" ? "Basic DOCX layout · Pictures and headers are omitted. Review the PDF before sharing." : say("Check fine print, forms and links."),
     ),
   );
 const profile = form.elements.profile;

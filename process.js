@@ -244,7 +244,7 @@ async function pdfImage(d, c, w = 595, h = 842) {
   const page = d.addPage([w, h]);
   page.drawImage(im, { width: w, height: h });
 }
-async function word(d, f) {
+async function word(d, f, progress) {
   const { unzipSync, strFromU8 } = await import("fflate");
   let count = 0;
   const xml = unzipSync(new Uint8Array(await f.arrayBuffer()), {
@@ -261,47 +261,8 @@ async function word(d, f) {
   if (/<!DOCTYPE/i.test(data)) fail(bad);
   const doc = new DOMParser().parseFromString(data, "application/xml");
   if (doc.querySelector("parsererror")) fail(bad);
-  const lines = [...doc.getElementsByTagNameNS("*", "p")].map((p) =>
-    [...p.getElementsByTagNameNS("*", "t")].map((x) => x.textContent).join(""),
-  );
-  if (!lines.join("").trim()) fail("No readable text was found.");
-  let c = canvas(1190, 1684, true),
-    g = c.getContext("2d"),
-    y = 110;
-  g.font = "28px sans-serif";
-  async function print(s) {
-    if (y > 1580) {
-      await pdfImage(d, c);
-      if (d.getPageCount() >= 20) fail("Page limit exceeded.");
-      g.fillStyle = "white";
-      g.fillRect(0, 0, c.width, c.height);
-      y = 110;
-    }
-    g.fillStyle = "black";
-    g.fillText(s, 88, y);
-    y += 40;
-  }
-  for (const line of lines) {
-    let s = "";
-    for (const part of line.split(/(\s+)/)) {
-      if (s && g.measureText(s + part).width > 1010) {
-        await print(s);
-        s = "";
-      }
-      if (g.measureText(part).width > 1010) {
-        for (const ch of part) {
-          if (g.measureText(s + ch).width > 1010) {
-            await print(s);
-            s = "";
-          }
-          s += ch;
-        }
-      } else s += part;
-    }
-    await print(s);
-    y += 10;
-  }
-  await pdfImage(d, c);
+  const {renderDocx} = await import("./docx-render.js");
+  await renderDocx(d, doc, progress);
 }
 async function finish(d) {
   const bytes = await d.save();
@@ -387,7 +348,7 @@ export async function processFiles(op, files, a, progress) {
   const { PDFDocument, degrees, rgb } = await import("pdf-lib");
   const dest = await PDFDocument.create();
   if (op === "word") {
-    await word(dest, f);
+    await word(dest, f, progress);
     return finish(dest);
   }
   if (["read", "jpg", "png", "graypdf", "sheet", "compact"].includes(op)) {

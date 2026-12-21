@@ -1,6 +1,6 @@
 Can I change the photo order?|Use the arrows beside each filename before creating the PDF. The first image becomes the cover page.
 Where are the other pictures?|A document with more than one page produces a ZIP archive. Extract it or download individual pages from the results.
-Will my Word layout stay the same?|Only paragraphs from the main DOCX text are rendered. Use the original editor for tables, graphics and exact pagination.
+Will my Word layout stay the same?|Verify fonts and page breaks in the PDF. Use Word for an exact match.
 Does splitting preserve a digital signature?|Editing a signed file can invalidate its signature. Keep the signed original for verification.
 Does this guarantee passport acceptance?|The tool crops a portrait to pixel dimensions. Check the physical print size, head position and background with the issuing authority.
 Why are there white margins?|The signature is fitted without stretching it. Crop excess paper from the source if the ink looks too small.

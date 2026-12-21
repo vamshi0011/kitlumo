@@ -1,6 +1,12 @@
-# Kitlumo 19.0
+# Kitlumo 20.0
 
 80 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of twenty languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
+
+## Version 20
+
+Review the source PDF and editable text side by side in Office Export → Editable Word or the editable PDF-to-Word tools. The proof shows extracted content, not a Word rendering. Apply edits to rebuild the download. OCR confidence is a page estimate. Check names, numbers and page order manually. The original file remains unchanged. Searchable PDF compares the original to the saved PDF without modifying the scanned artwork.
+
+Aligned PDF rows can become editable Word tables, including an interior row with a missing cell when the surrounding rows confirm its position. Text size is estimated. Word to PDF handles simple rectangular tables, paragraph-level headings, alignment and explicit breaks. Latin text generally remains selectable. Other scripts may be drawn as images. Embedded pictures, custom fonts, complex tables, columns and headers are not reproduced faithfully. Use Word for exact layout.
 
 ## Version 19
 

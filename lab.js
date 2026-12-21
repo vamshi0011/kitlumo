@@ -203,7 +203,13 @@ form.onsubmit = async (e) => {
     );
     a.download = name;
     a.href = URL.createObjectURL(blob);
-    urls.push(a.href);
+    const slot = urls.push(a.href) - 1;
+    return {link:a, replace(blob) {
+      signal.throwIfAborted();
+      URL.revokeObjectURL(urls[slot]);
+      a.href = urls[slot] = URL.createObjectURL(blob);
+      a.textContent = tr("Download") + " · " + name + " · " + bytes(blob.size);
+    }};
     return a;
   };
   try {
