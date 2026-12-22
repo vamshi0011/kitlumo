@@ -24,7 +24,7 @@ try{
  const wait=()=>p.waitForSelector("form [type=submit]:enabled");
  const go=async slug=>{await p.goto("/"+slug+"/");await wait()};
  const pick=async file=>{await p.locator("input[type=file]").first().setInputFiles(file);await wait()};
- const run=async()=>{await submit.click();await wait()};
+ const run=async()=>{await submit.click();await wait();assert(await p.innerText("#diagnosis"),"No submit response on "+p.url())};
  const link=p.locator("#results a[download]").first();
  async function save(){
    await run();

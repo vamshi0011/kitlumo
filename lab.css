@@ -171,7 +171,7 @@
 .lab .dock23 {order:10}
 .lab .dock23 button {min-height:48px;min-width:132px}
 @media (max-width:660px) {
-  .lab .dock23 {position:sticky;bottom:0;z-index:4;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+  .lab .dock23 {position:sticky;bottom:calc(90px + env(safe-area-inset-bottom));z-index:12;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
   .lab .dock23 button {flex:1;min-width:0}
   .lab form :is(input,select,textarea) {scroll-margin-block:90px;font-size:16px}
   .lab .tile15 button {min-width:40px;min-height:44px}
@@ -193,3 +193,4 @@
 .lab .position25 input {width:100%}
 .lab .note15[role=status] {max-height:16rem;overflow:auto}
 @media(forced-colors:active){.lab .drop23,.lab .dock23 button {border:1px solid ButtonText}}
+@media(max-height:580px){.lab .dock23 {position:static}}
