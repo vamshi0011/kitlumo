@@ -71,7 +71,7 @@ try {
     return data;
   }
   await open("edit-pdf");
-  await p.locator("#workbench summary").click();
+  await p.locator("#workbench summary").filter({hasText:"Replace"}).click();
   const change = p.getByLabel("Original · Original heading", { exact: true });
   await change.fill("This would overlap the neighboring text");
   await run(true);

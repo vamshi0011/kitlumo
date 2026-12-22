@@ -177,7 +177,7 @@ export function manager(api) {
       observer.observe(tile);
     });
   }
-  order.onchange = draw;
+  order.oninput = draw;
   const rot = choice(fields, "Rotate", {
     0: "0°",
     90: "90°",

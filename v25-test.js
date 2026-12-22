@@ -28,7 +28,7 @@ try{
  const link=p.locator("#results a[download]").first();
  async function save(){
    await run();
-   assert(await link.isVisible(),await p.innerText("#diagnosis"));
+   assert(await link.isVisible(), JSON.stringify({status:await p.innerText("#diagnosis"),invalid:await p.locator("form :invalid").evaluateAll(ns=>ns.map(n=>[n.type,n.validationMessage])),errors,slug:p.url()}));
    const [dl]=await Promise.all([p.waitForEvent("download"),link.click()]);
    return fs.readFileSync(await dl.path());
  }
@@ -72,7 +72,7 @@ try{
  assert(filled.getForm().getTextField("Candidate"));
  await btn("Undo").click();
  await mode.selectOption("redact");
- await canvas.scrollIntoViewIfNeeded();
+ await canvas.evaluate(c=>c.scrollIntoView({block:"center"}));
  const box=await canvas.boundingBox();
  await p.mouse.move(box.x+box.width*.1,box.y+box.height*.36);
  await p.mouse.down();
