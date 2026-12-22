@@ -20,7 +20,7 @@ const id = document.body.dataset.page,
   form = document.querySelector("#workbench form"),
   result = document.querySelector("#results"),
   status = document.querySelector("#diagnosis");
-const multi = ["pdf-page-manager", "batch-images", "scan-to-pdf"].includes(id);
+const multi = ["upload-ready","pdf-page-manager", "batch-images", "scan-to-pdf"].includes(id);
 const image = ["batch-images", "scan-to-pdf"].includes(id);
 const max = small ? 20 : id === "compress-pdf" ? 110 : image ? 40 : 60;
 const pick = input(form, "Choose files", "file");

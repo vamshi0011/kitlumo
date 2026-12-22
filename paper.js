@@ -1,3 +1,4 @@
+import { autoLight } from "./document-quality.js";
 import { lineEditor } from "./text-lines.js";
 import {
   small,
@@ -453,6 +454,8 @@ function scanner({ fields, pick, reset, error }) {
   const bar = row(fields),
     page = input(bar, "Page", "number", 1, 1, 1),
     shadow = input(bar, "Shadow reduction", "range", 20, 0, 100);
+  const auto = input(bar,"Automatic","checkbox",false);
+  auto.onchange=()=>{shadow.disabled=auto.checked};
   const c = el(fields, "canvas", "", "draw15"),
     g = c.getContext("2d");
   const corners = () => [
@@ -603,7 +606,7 @@ function scanner({ fields, pick, reset, error }) {
           dst = canvas(W, H),
           out = dst.getContext("2d"),
           data = out.createImageData(W, H);
-        const gain = +shadow.value / 100;
+        const gain = auto.checked ? autoLight(a) : +shadow.value / 100;
         for (let y = 0; y < H; y++) {
           const v = y / (H - 1);
           for (let x = 0; x < W; x++) {

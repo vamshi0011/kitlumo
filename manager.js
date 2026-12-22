@@ -1,3 +1,4 @@
+import { samplePage } from "./document-quality.js";
 import { uploadRule } from "./upload-rules.js";
 import {
   small,
@@ -35,12 +36,17 @@ function fixer({ pick, fields, note }) {
   message.placeholder = "PDF must be below 200 KB";
   return {
     async handle(_, { result }) {
-      if (type.value === "none")
-        fail("Enter the expected file type and a clear limit.");
-      const rule = uploadRule(message.value, type.value);
+      let kind = type.value;
+      if (kind === "none") {
+        const pdf = /\bpdf\b/i.test(message.value);
+        const photo = /\b(photo|image|jpe?g)\b/i.test(message.value);
+        if (pdf === photo) fail("Enter the expected file type and a clear limit.");
+        kind = pdf ? "pdf" : "photo";
+      }
+      const rule = uploadRule(message.value, kind);
       if (!rule) fail("Use a single clear maximum size or width and height.");
       const { w, h, kb, confirm } = rule,
-        isPDF = type.value === "pdf";
+        isPDF = kind === "pdf";
       const next = () => {
         const a = el(
           result,
@@ -126,17 +132,10 @@ export function manager(api) {
                 if (!tile.isConnected || !visible.has(tile)) { c.width = 1; return; }
                 if (tile.dataset.checked) { tile.firstChild.replaceWith(c); return; }
                 tile.dataset.checked = "true";
-                const px = c
-                  .getContext("2d")
-                  .getImageData(0, 0, c.width, c.height).data;
-                let hash = 17,
-                  ink = 0;
-                for (let k = 0; k < px.length; k += 4) {
-                  if (px[k] < 246 || px[k + 1] < 246 || px[k + 2] < 246) ink++;
-                  hash = (hash * 31 + px[k] + px[k + 1] + px[k + 2]) | 0;
-                }
+                const {key:hash, blank, flat} = samplePage(c);
                 tile.firstChild.replaceWith(c);
-                if (ink < 3) el(tile, "small", "Possibly blank");
+                if (blank) el(tile, "small", "Possibly blank");
+                else if(flat) el(tile,"small",tr("Review")+" · "+tr("Quality"));
                 else if (seen.has(hash))
                   el(
                     tile,
@@ -193,7 +192,37 @@ export function manager(api) {
   el(fields, "small", "This preview is not a secure redaction.");
   const zip = !ready && input(fields, "Separate files", "checkbox"),
     compress = ready && compression(fields, true);
+  const report = el(fields,"div","","note15");
+  report.hidden=true;
+  report.setAttribute("role","status");
+  const check = button(bar,"Check",async()=>{
+    if (!refs.length) return;
+    const current = refs;
+    const flags = [], seen = new Map();
+    check.disabled=true;
+    report.hidden=false;
+    try {
+      for (const [i,{d,n}] of current.entries()) {
+        if (refs!==current) return;
+        const {c} = await render(d,n,240);
+        if (refs!==current) { c.width=1; return; }
+        const {key,blank,flat}=samplePage(c);
+        c.width=1;
+        if(blank) flags.push("#"+(i+1)+" · "+tr("Possibly blank"));
+        else if(seen.has(key)) flags.push("#"+(i+1)+" · "+tr("Possible duplicate")+" #"+seen.get(key));
+        else if(flat) flags.push("#"+(i+1)+" · "+tr("Review")+" · "+tr("Quality"));
+        seen.set(key,i+1);
+        report.textContent=tr("Check")+" · "+(i+1)+" / "+current.length;
+        if(i%4===3) await new Promise(resolve=>setTimeout(resolve,0));
+      }
+      if(refs===current) report.textContent=[tr("Pages")+" · "+current.length+"   /   "+tr("Review")+" · "+flags.length,...flags,tr("A visual check is still required.")].join("\n");
+    } catch {
+      if(refs===current) report.textContent=tr("This output could not be verified.");
+    } finally { if(refs===current)check.disabled=false; }
+  });
   const cleanup = () => {
+    check.disabled=false;
+    report.hidden=true;
     observer?.disconnect();
     docs.forEach((d) => d.destroy());
     docs = [];
@@ -218,10 +247,13 @@ export function manager(api) {
         for (let n = 1; n <= d.numPages; n++) refs.push({ d, n, src: i + 1 });
       }
       draw();
+      if (refs.length <= (small ? 4 : 8)) check.click();
     },
     async handle(files, ctx) {
       const { signal, result, progress, download } = ctx;
       const indices = ranges(order.value, refs.length);
+      if (ready && files.length===1 && !order.value.trim() && m.every(x=>!+x.value) && !+rot.value)
+        return compress(files[0],ctx);
       if (
         !indices.length ||
         indices.length > (small ? 150 : 1000) ||
