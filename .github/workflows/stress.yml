@@ -1,0 +1,41 @@
+name: Temporary Kitlumo stress checks
+on: [push]
+permissions:
+  contents: read
+jobs:
+  stress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: SITE_URL=https://test.invalid npm run build
+      - run: |
+          python3 -m venv /tmp/qa
+          /tmp/qa/bin/pip install pymupdf==1.26.5 pillow==11.3.0 numpy==2.3.3
+          mkdir samples
+          cd samples
+          /tmp/qa/bin/python ../gen.py
+          ls -l
+      - run: |
+          node server.js &
+          node run.cjs heavy
+          node run.cjs mobile
+          cd samples
+          /tmp/qa/bin/python ../verify.py
+  phones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: node node_modules/playwright-core/cli.js install --with-deps webkit
+      - run: node pages.js && node device-test/check.js
