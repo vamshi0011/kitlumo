@@ -80,6 +80,7 @@ export function paper(api) {
   let paneMasks = false;
   function update() {
     text.parentNode.hidden = !["text","field","check"].includes(mode.value);
+    text.placeholder = ["field","check"].includes(mode.value) ? "Field name" : "ABC 123";
     face.parentNode.hidden = mode.value !== "text";
     warning.hidden = mode.value !== "redact" && !paneMasks;
     pic.parentNode.hidden = mode.value !== "pic";
@@ -111,6 +112,30 @@ export function paper(api) {
     active,
     ticket = 0;
   pane.hidden = true;
+  c.setAttribute("aria-label",tr("Preview")+" · "+tr("Page"));
+  const coordinates=el(fields,"details");
+  el(coordinates,"summary",tr("Add to page")+" · X / Y (%)");
+  const pos=el(coordinates,"div","","position25");
+  const xPos=input(pos,"X %","number",10,0,100),
+    yPos=input(pos,"Y %","number",10,0,100),
+    wPos=input(pos,tr("Width")+" %","number",30,1,100),
+    hPos=input(pos,tr("Height")+" %","number",10,1,100);
+  button(pos,"Add to page",()=>{
+    if(!base || !["text","mark","redact"].includes(mode.value) ||
+      ![xPos,yPos,wPos,hPos,size].every(n=>n.value && n.checkValidity()))
+      return error(Error(tr("Mode")+" · "+tr("Add text")+" / "+tr("Highlight")+" / Redact"));
+    if(mode.value==="text"&&!text.value.trim())return error(Error("Add text"));
+    if(mode.value!=="text" && (+xPos.value + +wPos.value>100 || +yPos.value + +hPos.value>100))
+      return error(Error(tr("Width")+" / "+tr("Height")+" ≤ 100%"));
+    reset();
+    items.push({kind:mode.value,n:+page.value,font:face.value,size:+size.value,col:colour.value,
+      text:text.value,x:base.v.width*xPos.value/100,y:base.v.height*yPos.value/100,
+      w:base.v.width*wPos.value/100,h:base.v.height*hPos.value/100});
+    redo.forEach(a=>a.img?.close());
+    redo=[];
+    paint();
+  });
+  addEventListener("pagehide",()=>{pass.value=confirm.value="";reset()});
   const undo = button(actions, "Undo", () => {
     if (items.length) {
       reset();
@@ -166,6 +191,10 @@ export function paper(api) {
         g.stroke();
       }
     }
+    // Masks are always the final layer, as in the exported copy.
+    g.fillStyle="#000";
+    for(const a of items) if(a.kind==="redact" && a.n===+page.value)
+      g.fillRect(a.x,a.y,a.w,a.h);
     g.restore();
   }
   async function draw() {

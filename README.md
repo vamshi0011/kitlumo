@@ -1,4 +1,12 @@
-# Kitlumo 20.0
+# Kitlumo 25.0
+
+## Versions 21–25
+
+- 21 releases thumbnail buffers outside the visible area, bounds text analysis and avoids repeating verified PDF inspections.
+- 22 adds text faces, pen, new text and checkbox fields, rectangular redaction and optional PDF password protection to Edit PDF. The exporter rebuilds redactions as page images. It drops interactive data and text on every page. Inspect all marked regions before sharing. The redaction limit is 12 or 40 pages depending on the device. Passwords are used locally. Keep your own copy.
+- 23 adds drag and drop, mobile actions and opt-in local settings for compression, upload preparation, Office export and searchable PDF. No documents or passwords are saved by the preset controls.
+- 24 adds checks for blank, duplicate and low-contrast pages, multi-file Upload Ready, explicit file-type detection and optional adaptive lightening. These are suggestions. Check portal requirements independently.
+- 25 adds focus cues, keyboard placement by percentage from the top left, and regression tests. Use npm run verify before updating the GitHub Pages branch.
 
 80 additional browser workflows, 8 specialized PDF tasks and 22 original tools in each of twenty languages, one static HTML page per tool, plus a guide directory, seven standalone tutorials and four information pages. No application server, remote scripts, API keys, paid services, ads or telemetry. The build uses Node 24 and npm. Use HTTPS in production.
 

@@ -50,6 +50,9 @@ function showLimit(pageCap = pages) {
 showLimit();
 note.setAttribute("aria-live", "polite");
 status.setAttribute("role", "status");
+status.tabIndex=-1;
+note.id="limit25";
+pick.setAttribute("aria-describedby",note.id);
 status.setAttribute("aria-atomic", "true");
 const notice = el(form, "small", "", "note15");
 const fields = el(form, "div", "", "stack");
@@ -82,6 +85,7 @@ function error(e) {
       : e.message || bad,
   );
   status.classList.add("warning15");
+  status.focus({preventScroll:true});
 }
 const buttons = row(form),
   run = el(buttons, "button", "Run"),
@@ -93,6 +97,7 @@ run.type = "submit";
 stop.hidden = true;
 function busy(yes) {
   run.disabled = yes;
+  form.setAttribute("aria-busy",String(yes));
   stop.hidden = !yes;
   fields.inert = yes;
   pick.disabled = yes;
