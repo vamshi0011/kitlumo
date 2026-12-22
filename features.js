@@ -252,6 +252,7 @@ if ($("#search")) {
   };
   remove.onclick = async () => {
     try {
+      for (const id of ["compress-pdf","upload-ready","office-export","searchable-pdf"]) localStorage.removeItem("kitlumo-preset-"+id);
       for (const k of [rememberKey, recentKey, statsKey, "saved", "theme"])
         localStorage.removeItem(k);
       if ("serviceWorker" in navigator) {

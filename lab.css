@@ -155,3 +155,30 @@
 .lab .note15:empty {
   display: none;
 }
+
+.lab .drop23 {
+  display:grid;gap:8px;padding:clamp(14px,3vw,26px);border:1.5px dashed var(--muted);
+  background:var(--soft);border-radius:16px;cursor:pointer;font-weight:750;
+}
+.lab .drop23 input {padding:0;border:0;background:transparent;min-width:0;max-width:100%;cursor:pointer}
+.lab .drop23 input::file-selector-button {padding:12px 18px;border:none;border-radius:12px;color:var(--surface);background:var(--ink);cursor:pointer;margin-inline-end:12px;font:inherit}
+.lab .drop23 span {font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.lab .drop23 span:empty {display:none}
+.lab .drop23:is(.hover23,:focus-within) {border-color:var(--link);outline:2px solid var(--link);outline-offset:3px}
+.lab .prefs23 {border-block-start:1px solid var(--line);padding-block:10px}
+.lab .prefs23 summary {font-weight:700;padding-block:8px}
+.lab .prefs23 .row15 {margin-block:10px}
+.lab .dock23 {order:10}
+.lab .dock23 button {min-height:48px;min-width:132px}
+@media (max-width:660px) {
+  .lab .dock23 {position:sticky;bottom:0;z-index:4;padding:10px 0 max(10px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
+  .lab .dock23 button {flex:1;min-width:0}
+  .lab form :is(input,select,textarea) {scroll-margin-block:90px;font-size:16px}
+  .lab .tile15 button {min-width:40px;min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .lab .drop23,.lab button,.lab a[download] {transition:transform .14s ease,background-color .16s,border-color .16s}
+  .lab button:active,.lab a[download]:active {transform:scale(.98)}
+  .lab #results a[download] {animation:reveal23 .18s ease-out}
+  @keyframes reveal23 {from {opacity:0;transform:translateY(4px)}}
+}

@@ -41,6 +41,9 @@ all("[data-save]").forEach(
     }),
 );
 const aliases = {
+  "edit-pdf": "redact hide sensitive password protect encryption checkbox form field draw signature annotate",
+  "upload-ready": "extract compress target size job portal application requirements",
+  "pdf-page-manager": "organize crop split rotate quality check duplicate blank",
   "office-export": "pdf to csv odt epub rtf svg xlsx pptx spreadsheet presentation",
   "compress-image":
     "shrink compress photo jpg jpeg png 50kb 100kb 200kb reduce file size",

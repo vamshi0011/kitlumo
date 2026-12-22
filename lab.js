@@ -1,3 +1,4 @@
+import { workspace } from "./workspace-tools.js";
 import { fileCountError } from "./upload-rules.js";
 import {
   el,
@@ -238,6 +239,7 @@ form.onsubmit = async (e) => {
 pick.disabled = run.disabled = true;
 init()
   .then(() => {
+    workspace(api);
     pick.disabled = run.disabled = false;
     if (pick.files.length) return pick.onchange();
   })
