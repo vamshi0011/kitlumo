@@ -53,7 +53,7 @@ export function compression(parent, strict = false) {
   return async (f, api) => {
     const { signal, progress, result, download } = api,
       limit = small ? 100 : 500;
-    await guard(f);
+    await guard(f, signal);
     const before = await inspectPdf(f, limit, signal, (p) => progress(15 * p));
     const textCount = before.texts.filter((x) => x.trim()).length;
     el(
@@ -73,7 +73,7 @@ export function compression(parent, strict = false) {
       "note15",
     );
     const target = mode.value === "exact" ? +cap.value * 1000 : Infinity;
-    let best = f,
+    let checked = before, best = f,
       converted = false,
       optimized = false;
     if (target === Infinity || f.size >= target) {
@@ -88,6 +88,7 @@ export function compression(parent, strict = false) {
           )
         )
           fail(verifyErr);
+        checked = test;
         best = candidate;
         optimized = true;
       }
@@ -163,7 +164,7 @@ export function compression(parent, strict = false) {
           ? "Cannot reach this target within the quality limit."
           : "The target needs a quality change. Allow image pages or increase the limit.",
       );
-    const after = await inspectPdf(best, limit, signal, (p) =>
+    const after = !converted ? checked : await inspectPdf(best, limit, signal, (p) =>
       progress(85 + p * 12),
     );
     if (

@@ -107,20 +107,25 @@ export function manager(api) {
     }
     summary.textContent =
       tr("Selected pages") + " · " + list.length + " / " + refs.length;
-    const seen = new Map();
+    const seen = new Map(), visible = new Set();
     observer = new IntersectionObserver(
       (items) => {
-        for (const it of items)
-          if (it.isIntersecting) {
-            const tile = it.target;
-            observer.unobserve(tile);
+        for (const it of items) {
+          const tile = it.target;
+          if (!it.isIntersecting) {
+            visible.delete(tile);
+            tile.firstChild.width = tile.firstChild.height = 1;
+          } else {
+            visible.add(tile);
             serial = serial
               .then(async () => {
-                if (!tile.isConnected) return;
+                if (!tile.isConnected || !visible.has(tile)) return;
                 const i = +tile.dataset.i,
                   { d, n } = refs[i],
                   { c } = await render(d, n, 144);
-                if (!tile.isConnected) return;
+                if (!tile.isConnected || !visible.has(tile)) { c.width = 1; return; }
+                if (tile.dataset.checked) { tile.firstChild.replaceWith(c); return; }
+                tile.dataset.checked = "true";
                 const px = c
                   .getContext("2d")
                   .getImageData(0, 0, c.width, c.height).data;
@@ -144,13 +149,15 @@ export function manager(api) {
                 if (tile.isConnected) el(tile, "small", "Review");
               });
           }
+      }
       },
-      { root: grid },
+      { root: grid, rootMargin: small ? "40px" : "180px" },
     );
     list.forEach((i, j) => {
       const tile = el(grid, "div", "", "tile15");
       tile.dataset.i = i;
-      el(tile, "canvas");
+      const empty = el(tile, "canvas");
+      empty.width = empty.height = 1;
       el(tile, "strong", "#" + (i + 1) + " · " + refs[i].src + "/" + refs[i].n);
       const b = row(tile);
       for (const [step, key, symbol] of [
@@ -200,7 +207,7 @@ export function manager(api) {
     async load(files, signal) {
       const cap = ready ? (small ? 100 : 500) : small ? 150 : 1000;
       for (const [i, f] of files.entries()) {
-        await guard(f);
+        await guard(f, signal);
         signal.throwIfAborted();
         const d = await documentPDF(f, cap);
         if (signal.aborted || refs.length + d.numPages > cap) {
@@ -224,6 +231,7 @@ export function manager(api) {
       const { PDFDocument, degrees } = await import("pdf-lib"),
         src = [];
       for (const f of files) {
+        signal.throwIfAborted();
         const doc = await PDFDocument.load(await f.arrayBuffer());
         if (doc.getForm().getFields().length)
           fail(tr("Fill fields") + " · " + tr("Keep all original pages"));
@@ -239,14 +247,19 @@ export function manager(api) {
           .map((ind, j) => ({ ...refs[ind], j }))
           .filter((p) => p.src === i + 1);
         if (!zip.checked) {
+          signal.throwIfAborted();
           const copied = await out.copyPages(
             doc,
             group.map((p) => p.n - 1),
           );
           group.forEach((p, j) => (pages[p.j] = copied[j]));
+          src[i] = null;
         }
       }
       for (const [j, index] of indices.entries()) {
+        // Yield between batches so cancellation and paint can run on slow phones.
+        if (j && j % (small ? 8 : 32) === 0)
+          await new Promise(resolve => setTimeout(resolve, 0));
         signal.throwIfAborted();
         const { src: s, n } = refs[index],
           dest = zip.checked ? await PDFDocument.create() : out;

@@ -27,7 +27,7 @@ export function paper(api) {
   if (api.id === "repair-pdf")
     return {
       async handle([f], { result, progress, download, signal }) {
-        await guard(f);
+        await guard(f, signal);
         const out = await structural(f, signal, true);
         const doc = await documentPDF(out, limit);
         try {
@@ -248,7 +248,7 @@ export function paper(api) {
       text.value = "";
     },
     async load([f], signal) {
-      await guard(f);
+      await guard(f, signal);
       const { PDFDocument } = await import("pdf-lib"),
         src = await PDFDocument.load(await f.arrayBuffer())
           .then((d) => {

@@ -64,11 +64,13 @@ export async function documentPDF(f, max = 1000) {
   }
   return d;
 }
-export async function guard(f) {
-  const scan = async (start) =>
-    new TextDecoder("latin1").decode(
+export async function guard(f, signal) {
+  const scan = async (start) => {
+    signal?.throwIfAborted();
+    return new TextDecoder("latin1").decode(
       await f.slice(start, start + 2 * MB + 100).arrayBuffer(),
     );
+  };
   for (let i = 0; i < f.size; i += 2 * MB)
     if (
       /\/ByteRange\s*\[|\/FT\s*\/Sig\b|\/Encrypt\s+\d+\s+\d+\s+R/.test(
@@ -80,6 +82,7 @@ export async function guard(f) {
 export async function inspectPdf(f, cap, signal, progress = () => {}) {
   const d = await documentPDF(f, cap);
   try {
+    let chars = 0;
     const sizes = [],
       texts = [];
     for (let n = 1; n <= d.numPages; n++) {
@@ -91,7 +94,8 @@ export async function inspectPdf(f, cap, signal, progress = () => {}) {
         .map((x) => x.str || "")
         .join("");
       texts.push(text);
-      if (texts[n - 1].length > 2000000) fail(large);
+      chars += text.length;
+      if (text.length > 2000000 || chars > (small ? 4000000 : 16000000)) fail(large);
       p.cleanup();
       progress(n / d.numPages);
     }

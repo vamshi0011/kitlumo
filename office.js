@@ -84,7 +84,7 @@ export function office({ fields, id, showLimit }) {
   return {
     async handle([f], { result, progress, signal, download }) {
       const mode = format?.value || "pdf";
-      if (search) await guard(f);
+      if (search) await guard(f, signal);
       const doc = await documentPDF(f, pageLimit(mode));
       if (["csv", "odt", "rtf", "epub", "svg"].includes(mode)) {
         try {
