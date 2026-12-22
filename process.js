@@ -63,12 +63,13 @@ async function jpg(c, cap, shrink) {
   }
   fail("This size cannot be reached. Try a different image or a larger limit.");
 }
-export async function openPdf(f) {
+export async function openPdf(f, password) {
   const lib = await import(asset("reader.js"));
   lib.GlobalWorkerOptions.workerSrc = asset("reader-worker.js");
   const task = lib.getDocument({
     data: await f.arrayBuffer(),
     isEvalSupported: false,
+    password,
     maxImageSize: limits().mb === 20 ? 12000000 : 32000000,
     stopAtErrors: true,
     standardFontDataUrl: asset("standard_fonts/"),

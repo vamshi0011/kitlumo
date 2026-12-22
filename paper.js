@@ -63,23 +63,40 @@ export function paper(api) {
       mark: "Highlight",
       draw: "Signature",
       pic: "Picture",
+      pen: "Draw",
+      field: "Text field",
+      check: "Checkbox",
+      redact: "Redact",
     }),
     size = input(bar, "Size", "number", 16, 1, 200),
     colour = input(bar, "Colour", "color", "#1842ad");
+  const face = choice(bar,"Font",{Helvetica:"Helvetica",TimesRoman:"Times",Courier:"Courier",HelveticaBold:"Helvetica Bold"});
+  const warning = el(fields,"p","Redacted exports are image-only. All pages lose selectable text, links and form fields. Check every page before sharing.","note15");
   const text = input(fields, "Note"),
     pic = input(fields, "Picture", "file");
   text.placeholder = "ABC 123";
   pic.accept = "image/png,image/jpeg";
+  let paneMasks = false;
   function update() {
-    text.parentNode.hidden = mode.value !== "text";
+    text.parentNode.hidden = !["text","field","check"].includes(mode.value);
+    face.parentNode.hidden = mode.value !== "text";
+    warning.hidden = mode.value !== "redact" && !paneMasks;
     pic.parentNode.hidden = mode.value !== "pic";
-    size.value = { text: 16, draw: 2, mark: 18, pic: 100 }[mode.value];
+    size.value = { text: 16, draw: 2, pen: 2, field: 150, check: 18, redact: 20, mark: 18, pic: 100 }[mode.value];
     colour.value = mode.value === "mark" ? "#ffe100" : "#1842ad";
   }
   mode.onchange = update;
   update();
   const lines = lineEditor(fields);
   lines.load(null);
+  const security = el(fields,"details");
+  el(security,"summary","Password protection");
+  const pass = input(security,"Password","password"), confirm = input(security,"Confirm password","password");
+  for (const box of [pass,confirm]) {
+    box.autocomplete = "new-password";
+    box.maxLength = 100;
+  }
+  el(security,"small","Use 12–100 printable ASCII characters. Leave both blank for an unprotected file.");
   const actions = row(fields),
     pane = el(fields, "div", "", "pane15"),
     c = el(pane, "canvas", "", "draw15"),
@@ -108,6 +125,8 @@ export function paper(api) {
     }
   });
   function paint() {
+    paneMasks = items.some(x => x.kind === "redact");
+    warning.hidden = mode.value !== "redact" && !paneMasks;
     undo.disabled = !items.length;
     again.disabled = !redo.length;
     if (!base) return;
@@ -121,8 +140,17 @@ export function paper(api) {
       g.lineWidth = a.size;
       g.lineCap = "round";
       if (a.kind === "text") {
-        g.font = a.size + "px Arial";
+        g.font = (a.font === "HelveticaBold" ? "bold " : "") + a.size + "px " +
+          ({TimesRoman:"Times New Roman",Courier:"monospace"}[a.font] || "Arial");
         g.fillText(a.text, a.x, a.y);
+      }
+      if (a.kind === "redact") {
+        g.fillStyle = "#000";
+        g.fillRect(a.x,a.y,a.w,a.h);
+      }
+      if (a.kind === "field" || a.kind === "check") {
+        g.lineWidth = 1;
+        g.strokeRect(a.x,a.y,a.size,a.kind === "field" ? 24 : a.size);
       }
       if (a.kind === "pic" && a.img) g.drawImage(a.img, a.x, a.y, a.size, a.h);
       if (a.kind === "mark") {
@@ -142,6 +170,7 @@ export function paper(api) {
   async function draw() {
     if (!doc || !page.checkValidity() || !page.value) return;
     const k = ++ticket;
+    pane.hidden = true;
     active = null;
     base = null;
     lines.show(+page.value);
@@ -164,13 +193,14 @@ export function paper(api) {
     };
   }
   c.onpointerdown = (e) => {
-    if (!base || active || !e.isPrimary) return;
+    if (!base || active || !e.isPrimary || !size.checkValidity() || !size.value) return;
     reset();
     c.setPointerCapture(e.pointerId);
     active = {
       ...point(e),
       n: +page.value,
-      kind: mode.value,
+      kind: mode.value === "pen" ? "draw" : mode.value,
+      font: face.value,
       size: +size.value,
       col: colour.value,
       text: text.value,
@@ -183,7 +213,7 @@ export function paper(api) {
     if (!active || !base || !e.isPrimary) return;
     const p = point(e);
     if (active.kind === "draw") active.path.push(p);
-    if (active.kind === "mark") {
+    if (["mark","redact"].includes(active.kind)) {
       active.w = p.x - active.x;
       active.h = p.y - active.y;
     }
@@ -221,6 +251,15 @@ export function paper(api) {
         a.w = 90;
         a.h = a.size;
       }
+      if (a.kind === "redact" && (Math.abs(a.w)<2 || Math.abs(a.h)<2))
+        fail("Drag a rectangle over the entire area to remove.");
+      if (["field","check"].includes(a.kind)) {
+        a.text = a.text.trim() || "Field-" + (items.length+1);
+        if (/[.\x00-\x1f]/.test(a.text) || a.text.length>80 ||
+          a.x+a.size>base.v.width || a.y+(a.kind==="field"?24:a.size)>base.v.height ||
+          items.some(x=>["field","check"].includes(x.kind) && x.text===a.text))
+          fail("Use a unique field name and place the field inside the page.");
+      }
       if (a.kind === "draw" && !a.path.length) return;
       reset();
       items.push(a);
@@ -244,6 +283,9 @@ export function paper(api) {
       controls = [];
       form.replaceChildren();
       page.value = 1;
+      paneMasks = false;
+      pass.value = confirm.value = "";
+      warning.hidden = mode.value !== "redact" && !paneMasks;
       pic.value = "";
       text.value = "";
     },
@@ -301,10 +343,17 @@ export function paper(api) {
       await draw();
     },
     async handle([f], { result, signal, progress, download }) {
+      if (active) fail("Finish drawing before exporting.");
+      const password = pass.value;
+      if (password !== confirm.value || (password && (!/^[ -~]{12,100}$/.test(password) || !password.trim() || password.startsWith("--"))))
+        fail("Check both passwords and use 12–100 printable ASCII characters.");
+      const masks = items.filter(x=>x.kind === "redact");
+      if (masks.length && items.some(x=>["field","check"].includes(x.kind)))
+        fail("Export new form fields separately from redactions.");
       const { PDFDocument, rgb, StandardFonts, LineCapStyle } =
           await import("pdf-lib"),
         dst = await PDFDocument.load(await f.arrayBuffer()),
-        font = await dst.embedFont(StandardFonts.Helvetica);
+        fonts = new Map();
       await lines.apply(dst);
       for (const { name, ctl, init } of controls) {
         const field = dst.getForm().getField(name);
@@ -328,8 +377,17 @@ export function paper(api) {
           ),
           x = a.x,
           y = H - a.y;
-        if (a.kind === "text")
-          p.drawText(a.text, { x, y, size: a.size, font, color });
+        if (a.kind === "text") {
+          if (!fonts.has(a.font)) fonts.set(a.font,await dst.embedFont(StandardFonts[a.font]));
+          p.drawText(a.text, { x, y, size: a.size, font:fonts.get(a.font), color });
+        }
+        if (a.kind === "field" || a.kind === "check") {
+          const form = dst.getForm();
+          if (form.getFieldMaybe(a.text)) fail("Use a unique field name and place the field inside the page.");
+          const field = a.kind === "field" ? form.createTextField(a.text) : form.createCheckBox(a.text);
+          const height = a.kind === "field" ? 24 : a.size;
+          field.addToPage(p,{x,y:y-height,width:a.size,height,borderWidth:1,borderColor:color});
+        }
         if (a.kind === "mark")
           p.drawRectangle({
             x: x + Math.min(0, a.w),
@@ -372,8 +430,19 @@ export function paper(api) {
           await check.destroy();
         }
       }
-      await preview(result, [["Output", out]], dst.getPageCount(), signal);
-      download(out, "annotated.pdf");
+      let final = out;
+      if (masks.length) {
+        const {burnMasks} = await import("./editor-export.js");
+        final = await burnMasks(out,masks,signal,progress);
+        await verify(final,dst.getPageCount(),signal);
+        el(result,"p",warning.textContent,"note15");
+      }
+      await preview(result, [["Original", f],["Output", final]], dst.getPageCount(), signal);
+      if (password) {
+        const {protect} = await import("./editor-export.js");
+        final = await protect(final,password,dst.getPageCount(),signal);
+      }
+      download(final, password ? "protected.pdf" : masks.length ? "redacted.pdf" : "annotated.pdf");
     },
   };
 }

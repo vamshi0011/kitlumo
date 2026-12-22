@@ -118,7 +118,7 @@ export async function verify(f, n, signal) {
     await d.destroy();
   }
 }
-export function structural(file, signal, repair = false) {
+export function structural(file, signal, repair = false, password) {
   return new Promise((res, rej) => {
     signal.throwIfAborted();
     const w = new Worker(new URL("structure-worker.js", import.meta.url));
@@ -134,7 +134,7 @@ export function structural(file, signal, repair = false) {
     signal.addEventListener("abort", stop, { once: true });
     w.onerror = stop;
     w.onmessage = (e) => done(e.data);
-    w.postMessage({ file, repair });
+    w.postMessage({ file, repair, password });
   });
 }
 export async function preview(parent, docs, count, signal) {
